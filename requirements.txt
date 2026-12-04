@@ -5,3 +5,6 @@ seaborn
 scikit-learn
 folium
 jupyter
+pyproj
+mlxtend>=0.23.2
+threadpoolctl
