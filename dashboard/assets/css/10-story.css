@@ -180,7 +180,7 @@
 .scene { position: relative; height: clamp(460px, 52vw, 820px); overflow: hidden; background: var(--navy); border-bottom: 4px solid var(--ink); }
 .scene-bg { position: absolute; inset: -9% 0 0; background-position: center bottom; background-size: cover; background-repeat: no-repeat; image-rendering: pixelated; will-change: transform; }
 .scene-cast { position: absolute; inset: 0; pointer-events: none; }
-.scene-cast .cast { position: absolute; bottom: 5%; z-index: 2; animation: bob 3.2s steps(2) infinite; }
+.scene-cast .cast { position: absolute; bottom: 5%; z-index: 2; animation: bob 3.2s steps(2) infinite; filter: drop-shadow(3px 3px 0 rgba(24,32,34,.45)); }
 .scene-card {
   position: absolute; z-index: 3; width: min(600px, 46%); background: var(--paper); border: var(--b); box-shadow: 8px 8px 0 var(--ink);
   padding: 22px 26px 24px;
@@ -192,18 +192,19 @@
 }
 .scene--office .pos-a { left: 8%; bottom: 3%; }
 .scene--office .scene-card { left: 24%; top: 9%; }
-.scene--street .pos-a { left: 24%; bottom: 6%; }
+.scene--street .pos-a { left: 26%; bottom: 5%; scale: 1.18; }
 .scene--street .scene-card { right: 4%; bottom: 12%; }
 .scene--board-room .pos-a { left: 82%; bottom: 3%; }
 .scene--board-room .scene-card { left: 4%; bottom: 6%; }
-.scene--time-desk .pos-a { left: 6%; bottom: 6%; }
-.scene--time-desk .scene-card { left: 20%; top: 8%; width: min(560px, 42%); }
-.prop-barricade { position: absolute; left: 21%; bottom: 4%; z-index: 2; }
-.scene--weather-roof .pos-a { left: 15%; bottom: 7%; }
+.scene--time-desk .pos-a { left: 7%; bottom: 5%; scale: 1.18; }
+.scene--time-desk .scene-card { left: 18%; top: 8%; width: min(560px, 42%); }
+.prop-barricade { position: absolute; left: 23%; bottom: 4%; z-index: 2; }
+.scene--weather-roof .pos-a { left: 16%; bottom: 4%; scale: 1.1; }
 .scene--weather-roof .scene-card { right: 4%; top: 10%; }
-.scene--headquarters .cast { bottom: 3%; }
-.scene--headquarters .pos-0 { left: 3%; } .scene--headquarters .pos-1 { left: 11%; animation-delay: -.8s; }
-.scene--headquarters .pos-2 { left: 19.5%; animation-delay: -1.6s; } .scene--headquarters .pos-3 { left: 28%; animation-delay: -2.4s; }
+.prop-umbrella { position: absolute; left: 11.5%; bottom: 3%; width: 144px; height: 126px; z-index: 1; opacity: .95; }
+.scene--headquarters .cast { bottom: 3%; scale: 1.08; }
+.scene--headquarters .pos-0 { left: 4%; } .scene--headquarters .pos-1 { left: 14%; animation-delay: -.8s; }
+.scene--headquarters .pos-2 { left: 24%; animation-delay: -1.6s; }
 .scene--headquarters .scene-card { right: 4%; top: 8%; }
 
 /* ---------- train interludes: the sky darkens chapter by chapter ---------- */
@@ -522,7 +523,7 @@ html:not(.anim-ready) .tr-train { transform: translateX(18vw); }
   .case-index { grid-template-columns: 1fr; gap: var(--s6); }
   .findings { grid-template-columns: 1fr; }
   .scene .sprite { height: 122px; }
-  .scene--headquarters .pos-1 { left: 18%; } .scene--headquarters .pos-2 { left: 33%; } .scene--headquarters .pos-3 { left: 48%; }
+  .scene--headquarters .pos-1 { left: 20%; } .scene--headquarters .pos-2 { left: 36%; }
   .scene--office .pos-a, .scene--time-desk .pos-a { left: 4%; }
   .transit { height: 140px; }
   .tr-city { height: 96px; bottom: 36px; }

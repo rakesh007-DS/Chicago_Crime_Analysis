@@ -4,12 +4,12 @@ from dash import dcc, html
 from dashboard.theme import GRAPH_CONFIG
 
 
-# Fictional illustrated avatars: (file, number, role, team member, native width, native height).
+# Fictional illustrated avatars: (id, sprite file, number, role, team member, native width, native height).
 SQUAD = [
-    ("statistician", "01", "The Statistician", "Rakesh PALLEPOGU", 95, 244),
-    ("spatial", "02", "The Spatial Investigator", "Mahij Gosai", 118, 244),
-    ("time", "03", "The Time Analyst", "Russine POUELMO NGONDIA", 111, 242),
-    ("weather", "04", "The Weather Investigator", "Dinh Chi NGUYEN", 94, 244),
+    ("statistician", "statistician", "01", "The Statistician", "Rakesh PALLEPOGU", 95, 244),
+    ("spatial", "spatial", "02", "The Spatial Investigator", "Mahij Gosai", 118, 244),
+    ("time", "time", "03", "The Time Analyst", "Russine POUELMO NGONDIA", 111, 242),
+    ("weather", "weather-man", "04", "The Weather Investigator", "Dinh Chi NGUYEN", 118, 244),
 ]
 _SQUAD = {k: rest for k, *rest in SQUAD}
 
@@ -19,8 +19,8 @@ def img(rel, alt="", cls="", **attrs):
 
 
 def detective(key, cls="", flip=False, alt=None):
-    num, role, name, w, h = _SQUAD[key]
-    return img(f"characters/{key}.webp", alt=f"{role}: illustrated avatar for {name}" if alt is None else alt,
+    sprite, num, role, name, w, h = _SQUAD[key]
+    return img(f"characters/{sprite}.webp", alt=f"{role}: illustrated avatar for {name}" if alt is None else alt,
                cls=f"sprite sprite--{key} {cls}" + (" is-flipped" if flip else ""), width=w, height=h)
 
 

@@ -242,6 +242,18 @@ body.intro-pending .topbar, body.intro-playing .topbar { opacity: 0; transform: 
 .dash-dropdown-option:hover { background: rgba(249, 190, 50, .45); }
 .dash-dropdown-value-item { background: var(--mustard); border: 1px solid var(--ink); border-radius: 0; font: 700 13px var(--f-cond); color: var(--ink); }
 .dash-dropdown-search { background: var(--paper); color: var(--ink); }
+.VirtualizedSelectOption { color: var(--ink) !important; background: var(--paper) !important; font: 700 15px/1.25 var(--f-cond) !important; }
+.VirtualizedSelectFocusedOption { color: var(--ink) !important; background: var(--mustard) !important; }
+.VirtualizedSelectSelectedOption { color: var(--red-d) !important; background: var(--manila) !important; }
+.Select-menu-outer { border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+.dash-dropdown-action-button { color: var(--ink) !important; font: 700 16px/1.2 var(--f-cond) !important; }
+.dash-dropdown-option, .dash-options-list-option, .dash-options-list-option-text {
+  color: var(--ink) !important; font: 700 16px/1.2 var(--f-cond) !important;
+}
+.dash-options-list-option:hover, .dash-dropdown-option:hover, .dash-options-list-option:focus-within {
+  background: var(--mustard) !important; color: var(--ink) !important;
+}
+.dash-options-list-option input[type="checkbox"] { accent-color: var(--red) !important; }
 input, .search, .palette-input { font: 400 15px var(--f-body); color: var(--ink); }
 .search { width: 100%; background: var(--paper); border: 2px solid var(--ink); padding: 9px 10px; border-radius: 0; box-shadow: 3px 3px 0 var(--ink); }
 .search:focus { background: #fff; outline: none; box-shadow: 3px 3px 0 var(--mustard), 0 0 0 1px var(--ink); }

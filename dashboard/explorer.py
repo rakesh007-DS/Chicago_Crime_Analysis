@@ -239,7 +239,7 @@ def layout(panel_key="records"):
         html.Div(className="ex-main", children=[
             html.Div(className="ex-top", children=[
                 html.Div(className="ex-id", children=[
-                    img("characters/team.webp", cls="ex-squad", width=436, height=244),
+                    img("characters/team.webp", cls="ex-squad", width=460, height=244),
                     html.Div([html.P([html.Span("HQ", className="ch-tab"), f"{f['records']:,} RECORDS · EXPLORER MODE"],
                                      className="kicker"),
                               html.H1("Intelligence Centre", className="ex-title")]),

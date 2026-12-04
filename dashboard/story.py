@@ -104,7 +104,7 @@ def case_file():
                         html.P(name, className="agent-name"),
                         html.P(did[name], className="agent-did"),
                     ]),
-                ]) for k, num, role, name, *_ in SQUAD
+                ]) for k, _sprite, num, role, name, *_ in SQUAD
             ] + [note("The detectives are fictional illustrated avatars, not portraits.", cls="squad-note")]),
             html.Div(className="case-board", children=[
                 html.Div(className="overview", children=[
@@ -205,7 +205,7 @@ def anatomy():
     return chapter(2, "anatomy", "THE RECORD", "Anatomy of crime",
                    f"{f['types']} offence types, but theft and battery alone make up {t['top_two_share']:.0f}% of "
                    "records. Select a type to redraw every chart in this chapter.", setting=dict(
-                       bg="office", cast=[("statistician", "pos-a", False)]), children=[
+                       bg="office", cast=[]), children=[
         html.Div(className="anatomy-grid", children=[
             html.Aside(className="anatomy-rail", children=[
                 html.P("PRIMARY TYPE · RECORDS", className="kicker mono"), crime_ranking(),
@@ -573,7 +573,9 @@ def weather_chapter():
     ])
     return chapter(6, "weather", "EXTERNAL DATASET", "Atmospheric intelligence",
                    "Daily Chicago weather joined to daily record counts. Temperature tracks the record closely; "
-                   "rain does not.", body, setting=dict(bg="weather-roof", cast=[("weather", "pos-a", False)], extra=sky))
+                   "rain does not.", body, setting=dict(bg="weather-roof", cast=[("weather", "pos-a", False)],
+                       props=[img("environment/umbrella.webp", cls="prop prop-umbrella", width=72, height=63)],
+                       extra=sky))
 
 
 # ---------- 07 ----------
@@ -594,7 +596,8 @@ def finale():
     ]
     return chapter(7, "finale", "CASE SUMMARY", "Back to headquarters",
                    "Every result in this story, with filters, maps and exports, in the Intelligence Centre.", setting=dict(
-                       bg="headquarters", cast=[(k, f"pos-{i}", False) for i, (k, *_) in enumerate(SQUAD)]), children=[
+                       bg="headquarters", cast=[("statistician", "pos-0", False), ("time", "pos-1", False),
+                                                  ("weather", "pos-2", False)]), children=[
         html.Div(className="finale-grid", children=[
             html.Ol(className="findings", children=[
                 html.Li(html.A(href=f"#ch{c}", **{"data-nav": f"ch{c}"}, children=[
