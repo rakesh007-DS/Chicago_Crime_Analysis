@@ -61,7 +61,9 @@
     const rangeG = el('g', { class: 'hero-rings', fill: 'none', stroke: 'rgba(100,149,237,0.22)', 'stroke-dasharray': '2 5' }, svg);
     [5, 10, 15, 20, 25].forEach((km) => {
       el('circle', { cx, cy, r: km * P.kmPx }, rangeG);
-      const t = el('text', { x: cx + km * P.kmPx * 0.707 + 4, y: cy - km * P.kmPx * 0.707, fill: 'rgba(100,149,237,.55)', 'font-size': 9, 'font-family': 'IBM Plex Mono', stroke: 'none' }, rangeG);
+      const tx = cx + km * P.kmPx * 0.707 + 4, ty = cy - km * P.kmPx * 0.707;
+      if (tx + 36 > w || ty < 10) return;
+      const t = el('text', { x: tx, y: ty, fill: 'rgba(100,149,237,.55)', 'font-size': 9, 'font-family': 'IBM Plex Mono', stroke: 'none' }, rangeG);
       t.textContent = km + ' KM';
     });
     const path = rings.map((r) => 'M' + r.map(([lo, la]) => P.fwd(lo, la).map((v) => v.toFixed(1)).join(',')).join('L') + 'Z').join(' ');
@@ -69,7 +71,7 @@
     const loop = el('g', { class: 'hero-loop' }, svg);
     el('path', { d: `M${cx - 9},${cy}H${cx + 9}M${cx},${cy - 9}V${cy + 9}`, stroke: '#F2F0E9', 'stroke-width': 1 }, loop);
     const lt = el('text', { x: cx + 12, y: cy - 10, fill: '#F2F0E9', 'font-size': 10, 'font-family': 'IBM Plex Mono', 'letter-spacing': '1' }, loop);
-    lt.textContent = 'THE LOOP · 41.8786° N 87.6251° W';
+    lt.textContent = w - cx > 260 ? 'THE LOOP · 41.8786° N 87.6251° W' : 'THE LOOP';
 
     // Cells as light: brighter and larger with more records, drawn on a HiDPI canvas.
     const dpr = Math.min(window.devicePixelRatio || 1, 2);

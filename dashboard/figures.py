@@ -54,11 +54,11 @@ def _cell_size(records, scale=0.42, low=2.6, high=11):
     return np.clip(low + np.sqrt(records) * scale, low, high)
 
 
-def density_trace(grid, name="density", label="records"):
+def density_trace(grid, name="density", label="records", size=(0.42, 2.6, 11)):
     logc = np.log10(grid["records"].clip(lower=1))
     return go.Scattermap(
         lat=grid["latitude"], lon=grid["longitude"], mode="markers", meta=name, name="Recorded crime density",
-        marker=dict(size=_cell_size(grid["records"]), color=logc, colorscale=AMBER_SCALE, opacity=0.9,
+        marker=dict(size=_cell_size(grid["records"], *size), color=logc, colorscale=AMBER_SCALE, opacity=0.9,
                     cmin=0, cmax=float(max(logc.max(), 1))),
         customdata=np.column_stack([grid["records"], grid["latitude"], grid["longitude"]]),
         hovertemplate=(f"<b>%{{customdata[0]:,}} {label}</b><br>400 m cell<br>"
@@ -426,7 +426,7 @@ def explorer_map(df, view="grid", wards=None):
             unselected=dict(marker=dict(opacity=0.35)), showscale=False, meta="wards",
             hovertemplate="<b>Ward %{location}</b><br>%{z:,} records<br>click to filter<extra></extra>"))
     else:
-        fig.add_trace(density_trace(data.grid_counts(df)))
+        fig.add_trace(density_trace(data.grid_counts(df), size=(0.2, 2.2, 6.5)))
     return base_map(fig)
 
 

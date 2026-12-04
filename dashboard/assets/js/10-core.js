@@ -34,10 +34,18 @@
     const sameStory = target.pathname === '/' && location.pathname === '/';
     if (sameStory && target.hash) return CAD.scrollTo(target.hash.slice(1));
     if (target.hash) sessionStorage.setItem('cad-scroll', target.hash.slice(1));
+    CAD._toTop = !target.hash;
     history.pushState({}, '', target.pathname + target.search);
     window.dispatchEvent(new CustomEvent('_dashprivate_pushstate'));
-    if (!target.hash) window.scrollTo(0, 0);
   };
+  // A mode switch replaces the page; start the new one at the top once it exists.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (a && !a.dataset.nav && a.origin === location.origin && a.pathname !== location.pathname && !a.hash) CAD._toTop = true;
+  }, true);
+  CAD.mount('.explorer, #story', () => {
+    if (CAD._toTop) { CAD._toTop = false; window.scrollTo({ top: 0, behavior: 'instant' }); }
+  });
 
   CAD.scrollTo = (id) => {
     const el = document.getElementById(id);

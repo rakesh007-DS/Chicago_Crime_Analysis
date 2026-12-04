@@ -29,10 +29,10 @@
 .hero-coords .c-s { bottom: 0; left: 50%; transform: translateX(-50%); }
 .hero-coords .c-w { left: 0; top: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: 0 0; }
 .hero-coords .c-e { right: 0; top: 50%; transform: rotate(90deg) translateX(50%); transform-origin: 100% 0; }
-.hero-readout { position: absolute; right: 0; bottom: 28px; font: 400 10.5px/1.6 var(--f-mono); color: var(--amber); text-align: right; letter-spacing: .08em; }
+.hero-readout { position: absolute; right: 0; top: 22px; font: 400 10.5px/1.6 var(--f-mono); color: var(--amber); text-align: right; letter-spacing: .08em; }
 .hero-copy { order: 1; position: relative; z-index: 2; }
 .wordmark { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .18em; font-size: clamp(52px, 8.4vw, 148px); line-height: .86; letter-spacing: -.045em; margin: var(--s4) 0 var(--s5); }
-.wm-a { flex-basis: 100%; }
+.wm-b { flex-basis: 100%; }
 .wm-slash { color: var(--amber); font-weight: 400; }
 .wm-a, .wm-b { white-space: nowrap; }
 .wordmark .ch { display: inline-block; }
@@ -84,7 +84,7 @@
 
 /* ---------- 03 geography ---------- */
 .geo-stage { display: grid; grid-template-columns: minmax(260px, 30%) minmax(0, 1fr); gap: clamp(24px, 3.5vw, 56px); }
-.geo-steps { display: grid; padding: 18vh 0 30vh; gap: 52vh; }
+.geo-steps { display: grid; padding: 34vh 0 34vh; gap: 52vh; }
 .geo-step { max-width: 420px; padding: var(--s5) 0 var(--s5) var(--s5); border-left: 1px solid var(--line-2); opacity: .35; transition: opacity .5s var(--ease), border-color .5s; }
 .geo-step.is-active { opacity: 1; border-left-color: var(--amber); }
 .geo-step h3 { font-size: clamp(24px, 2.4vw, 34px); margin: var(--s3) 0; }
@@ -249,7 +249,7 @@
   .chapter { padding: var(--s8) var(--gutter); }
   .hero { grid-template-columns: 1fr; padding-top: calc(var(--nav-h) + 16px); align-content: start; gap: 0; }
   .hero-map { order: 0; height: 46vh; margin: 0 -10px; }
-  .hero-coords { display: none; }
+  .hero-coords, .hero-readout { display: none; }
   .wordmark { font-size: 15vw; margin-top: 0; }
   .brief-grid, .anatomy-grid, .finale-grid, .time-grid, .foot-grid { grid-template-columns: 1fr; gap: var(--s6); }
   .anatomy-rail { position: static; }
