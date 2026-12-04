@@ -19,6 +19,15 @@ Source: Chicago Data Portal.
 - Folium
 - Jupyter Notebook
 
+## Team Members and Responsibilities
+
+| Team Member | Responsibilities |
+|---|---|
+| Rakesh PALLEPOGU | Crime data grouping, statistical analysis, visualizations, K-Means clustering and GitHub repository management. |
+| Mahij Khantilgiri GOSAI | Spatial clustering, K-Means, OPTICS, crime hotspot mapping and Apriori association rules. |
+| Russine POUELMO NGONDIA | Exploratory Data Analysis, Prophet forecasting and final notebook integration. |
+| Dinh Chi NGUYEN | Weather data integration, weather-related crime analysis and interactive Dash dashboard. |
+
 ## Methodology
 
 1. Data loading and cleaning
