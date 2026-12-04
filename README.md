@@ -48,7 +48,7 @@ For new team notebooks, use the shared loader with `data/chicago_crimes.csv` whe
 | Member | Responsibilities |
 |---|---|
 | Rakesh PALLEPOGU | Grouping, statistics, visualizations, original K-Means baseline, repository |
-| Mahij Khantilgiri GOSAI | K-Means, OPTICS, maps, Apriori |
+| Mahij Gosai | K-Means, OPTICS, maps, Apriori |
 | Russine POUELMO NGONDIA | Exploration, Prophet, final notebook integration |
 | Dinh Chi NGUYEN | Weather analysis, Dash dashboard |
 
