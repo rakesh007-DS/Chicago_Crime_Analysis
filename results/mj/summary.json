@@ -23,5 +23,803 @@
   "persistent_rules": 69,
   "top_rule": "Arrest=Yes + Location=STREET -> Crime=NARCOTICS",
   "top_lift": 9.289097239082176,
-  "top_later_lift": 9.428892755557674
+  "top_later_lift": 9.428892755557674,
+  "spatial_tables": {
+    "kmeans_selection": [
+      {
+        "k": 1,
+        "inertia_m2": 26405623254232.348,
+        "silhouette": null
+      },
+      {
+        "k": 2,
+        "inertia_m2": 9262073780912.65,
+        "silhouette": 0.540681020746311
+      },
+      {
+        "k": 3,
+        "inertia_m2": 6728056793978.878,
+        "silhouette": 0.41956551496038
+      },
+      {
+        "k": 4,
+        "inertia_m2": 5256665752730.709,
+        "silhouette": 0.363188495376691
+      },
+      {
+        "k": 5,
+        "inertia_m2": 4194838464889.1895,
+        "silhouette": 0.372042037590484
+      },
+      {
+        "k": 6,
+        "inertia_m2": 3474887611802.4067,
+        "silhouette": 0.387297473341564
+      },
+      {
+        "k": 7,
+        "inertia_m2": 2823727896933.8706,
+        "silhouette": 0.403058878591454
+      },
+      {
+        "k": 8,
+        "inertia_m2": 2440825401678.667,
+        "silhouette": 0.405675745498018
+      },
+      {
+        "k": 9,
+        "inertia_m2": 2176618836889.8416,
+        "silhouette": 0.412546772020854
+      },
+      {
+        "k": 10,
+        "inertia_m2": 1918431170912.1858,
+        "silhouette": 0.406744323185899
+      }
+    ],
+    "kmeans_summary": [
+      {
+        "cluster": 0,
+        "records": 127902,
+        "share_pct": 55.661596709968016,
+        "arrest_pct": 15.772231865021658,
+        "top_crime": "THEFT",
+        "mean_radius_m": 5878.878531993221
+      },
+      {
+        "cluster": 1,
+        "records": 101883,
+        "share_pct": 44.338403290031984,
+        "arrest_pct": 15.17328700568299,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 5573.655323063839
+      }
+    ],
+    "optics_selection": [
+      {
+        "min_samples": 15,
+        "eps_m": 150,
+        "clusters": 4,
+        "assigned": 791,
+        "noise": 14209,
+        "coverage": 0.052733333333333,
+        "largest_assigned_share": 0.762326169405815,
+        "eligible": false
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 200,
+        "clusters": 11,
+        "assigned": 1779,
+        "noise": 13221,
+        "coverage": 0.1186,
+        "largest_assigned_share": 0.544125913434514,
+        "eligible": true
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 250,
+        "clusters": 27,
+        "assigned": 4867,
+        "noise": 10133,
+        "coverage": 0.324466666666667,
+        "largest_assigned_share": 0.275940004109308,
+        "eligible": true
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 300,
+        "clusters": 34,
+        "assigned": 7933,
+        "noise": 7067,
+        "coverage": 0.528866666666667,
+        "largest_assigned_share": 0.206605319551242,
+        "eligible": true
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 350,
+        "clusters": 25,
+        "assigned": 10382,
+        "noise": 4618,
+        "coverage": 0.692133333333333,
+        "largest_assigned_share": 0.297341552687344,
+        "eligible": true
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 400,
+        "clusters": 14,
+        "assigned": 12107,
+        "noise": 2893,
+        "coverage": 0.807133333333333,
+        "largest_assigned_share": 0.883703642520856,
+        "eligible": false
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 450,
+        "clusters": 10,
+        "assigned": 13288,
+        "noise": 1712,
+        "coverage": 0.885866666666667,
+        "largest_assigned_share": 0.917594822396147,
+        "eligible": false
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 500,
+        "clusters": 3,
+        "assigned": 13897,
+        "noise": 1103,
+        "coverage": 0.926466666666667,
+        "largest_assigned_share": 0.990429589119954,
+        "eligible": false
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 600,
+        "clusters": 3,
+        "assigned": 14264,
+        "noise": 736,
+        "coverage": 0.950933333333333,
+        "largest_assigned_share": 0.989904655075715,
+        "eligible": false
+      },
+      {
+        "min_samples": 15,
+        "eps_m": 700,
+        "clusters": 4,
+        "assigned": 14670,
+        "noise": 330,
+        "coverage": 0.978,
+        "largest_assigned_share": 0.985685071574642,
+        "eligible": false
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 150,
+        "clusters": 4,
+        "assigned": 538,
+        "noise": 14462,
+        "coverage": 0.035866666666667,
+        "largest_assigned_share": 0.423791821561338,
+        "eligible": true
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 200,
+        "clusters": 8,
+        "assigned": 1387,
+        "noise": 13613,
+        "coverage": 0.092466666666667,
+        "largest_assigned_share": 0.637346791636626,
+        "eligible": false
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 250,
+        "clusters": 17,
+        "assigned": 2749,
+        "noise": 12251,
+        "coverage": 0.183266666666667,
+        "largest_assigned_share": 0.373954165150964,
+        "eligible": true
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 300,
+        "clusters": 32,
+        "assigned": 5672,
+        "noise": 9328,
+        "coverage": 0.378133333333333,
+        "largest_assigned_share": 0.259873060648801,
+        "eligible": true
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 350,
+        "clusters": 33,
+        "assigned": 8399,
+        "noise": 6601,
+        "coverage": 0.559933333333333,
+        "largest_assigned_share": 0.196928205738778,
+        "eligible": true
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 400,
+        "clusters": 27,
+        "assigned": 10742,
+        "noise": 4258,
+        "coverage": 0.716133333333333,
+        "largest_assigned_share": 0.394246881400112,
+        "eligible": true
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 450,
+        "clusters": 11,
+        "assigned": 11956,
+        "noise": 3044,
+        "coverage": 0.797066666666667,
+        "largest_assigned_share": 0.807209769153563,
+        "eligible": false
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 500,
+        "clusters": 8,
+        "assigned": 13140,
+        "noise": 1860,
+        "coverage": 0.876,
+        "largest_assigned_share": 0.945890410958904,
+        "eligible": false
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 600,
+        "clusters": 3,
+        "assigned": 14046,
+        "noise": 954,
+        "coverage": 0.9364,
+        "largest_assigned_share": 0.990673501352698,
+        "eligible": false
+      },
+      {
+        "min_samples": 20,
+        "eps_m": 700,
+        "clusters": 4,
+        "assigned": 14384,
+        "noise": 616,
+        "coverage": 0.958933333333333,
+        "largest_assigned_share": 0.986929922135706,
+        "eligible": false
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 150,
+        "clusters": 3,
+        "assigned": 344,
+        "noise": 14656,
+        "coverage": 0.022933333333333,
+        "largest_assigned_share": 0.433139534883721,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 200,
+        "clusters": 9,
+        "assigned": 923,
+        "noise": 14077,
+        "coverage": 0.061533333333333,
+        "largest_assigned_share": 0.265438786565547,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 250,
+        "clusters": 10,
+        "assigned": 1563,
+        "noise": 13437,
+        "coverage": 0.1042,
+        "largest_assigned_share": 0.54254638515675,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 300,
+        "clusters": 17,
+        "assigned": 2939,
+        "noise": 12061,
+        "coverage": 0.195933333333333,
+        "largest_assigned_share": 0.35862538278326,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 350,
+        "clusters": 28,
+        "assigned": 5202,
+        "noise": 9798,
+        "coverage": 0.3468,
+        "largest_assigned_share": 0.279123414071511,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 400,
+        "clusters": 32,
+        "assigned": 7377,
+        "noise": 7623,
+        "coverage": 0.4918,
+        "largest_assigned_share": 0.219737020469025,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 450,
+        "clusters": 26,
+        "assigned": 9604,
+        "noise": 5396,
+        "coverage": 0.640266666666667,
+        "largest_assigned_share": 0.372969596001666,
+        "eligible": true
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 500,
+        "clusters": 16,
+        "assigned": 11228,
+        "noise": 3772,
+        "coverage": 0.748533333333333,
+        "largest_assigned_share": 0.783933024581404,
+        "eligible": false
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 600,
+        "clusters": 9,
+        "assigned": 13155,
+        "noise": 1845,
+        "coverage": 0.877,
+        "largest_assigned_share": 0.90285062713797,
+        "eligible": false
+      },
+      {
+        "min_samples": 30,
+        "eps_m": 700,
+        "clusters": 5,
+        "assigned": 14056,
+        "noise": 944,
+        "coverage": 0.937066666666667,
+        "largest_assigned_share": 0.979723961297666,
+        "eligible": false
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 150,
+        "clusters": 2,
+        "assigned": 197,
+        "noise": 14803,
+        "coverage": 0.013133333333333,
+        "largest_assigned_share": 0.634517766497462,
+        "eligible": false
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 200,
+        "clusters": 3,
+        "assigned": 484,
+        "noise": 14516,
+        "coverage": 0.032266666666667,
+        "largest_assigned_share": 0.479338842975207,
+        "eligible": true
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 250,
+        "clusters": 7,
+        "assigned": 1119,
+        "noise": 13881,
+        "coverage": 0.0746,
+        "largest_assigned_share": 0.606791778373548,
+        "eligible": false
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 300,
+        "clusters": 10,
+        "assigned": 1798,
+        "noise": 13202,
+        "coverage": 0.119866666666667,
+        "largest_assigned_share": 0.558954393770857,
+        "eligible": true
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 350,
+        "clusters": 15,
+        "assigned": 2877,
+        "noise": 12123,
+        "coverage": 0.1918,
+        "largest_assigned_share": 0.370872436565867,
+        "eligible": true
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 400,
+        "clusters": 25,
+        "assigned": 4900,
+        "noise": 10100,
+        "coverage": 0.326666666666667,
+        "largest_assigned_share": 0.299387755102041,
+        "eligible": true
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 450,
+        "clusters": 25,
+        "assigned": 6849,
+        "noise": 8151,
+        "coverage": 0.4566,
+        "largest_assigned_share": 0.234924806541101,
+        "eligible": true
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 500,
+        "clusters": 26,
+        "assigned": 8731,
+        "noise": 6269,
+        "coverage": 0.582066666666667,
+        "largest_assigned_share": 0.208109036765548,
+        "eligible": true
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 600,
+        "clusters": 15,
+        "assigned": 11741,
+        "noise": 3259,
+        "coverage": 0.782733333333333,
+        "largest_assigned_share": 0.799676347840899,
+        "eligible": false
+      },
+      {
+        "min_samples": 40,
+        "eps_m": 700,
+        "clusters": 6,
+        "assigned": 13251,
+        "noise": 1749,
+        "coverage": 0.8834,
+        "largest_assigned_share": 0.937589615878047,
+        "eligible": false
+      }
+    ],
+    "optics_summary": [
+      {
+        "cluster": -1,
+        "records": 4258,
+        "share_pct": 28.386666666666667,
+        "arrest_pct": 13.762329732268672,
+        "top_crime": "THEFT",
+        "mean_radius_m": null
+      },
+      {
+        "cluster": 4,
+        "records": 4235,
+        "share_pct": 28.233333333333334,
+        "arrest_pct": 16.174734356552538,
+        "top_crime": "THEFT",
+        "mean_radius_m": 4910.351024150291
+      },
+      {
+        "cluster": 2,
+        "records": 1351,
+        "share_pct": 9.006666666666666,
+        "arrest_pct": 18.208734270910437,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 2229.701110629829
+      },
+      {
+        "cluster": 7,
+        "records": 1074,
+        "share_pct": 7.16,
+        "arrest_pct": 17.318435754189945,
+        "top_crime": "THEFT",
+        "mean_radius_m": 2012.2388020618741
+      },
+      {
+        "cluster": 16,
+        "records": 890,
+        "share_pct": 5.933333333333334,
+        "arrest_pct": 11.797752808988763,
+        "top_crime": "THEFT",
+        "mean_radius_m": 2467.2710128224194
+      },
+      {
+        "cluster": 11,
+        "records": 627,
+        "share_pct": 4.18,
+        "arrest_pct": 13.716108452950559,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 1176.3795947308652
+      },
+      {
+        "cluster": 3,
+        "records": 410,
+        "share_pct": 2.733333333333333,
+        "arrest_pct": 14.146341463414632,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 1036.8326182234841
+      },
+      {
+        "cluster": 10,
+        "records": 265,
+        "share_pct": 1.766666666666667,
+        "arrest_pct": 24.90566037735849,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 978.8245876378603
+      },
+      {
+        "cluster": 5,
+        "records": 185,
+        "share_pct": 1.233333333333333,
+        "arrest_pct": 8.64864864864865,
+        "top_crime": "THEFT",
+        "mean_radius_m": 715.8146052666378
+      },
+      {
+        "cluster": 9,
+        "records": 149,
+        "share_pct": 0.993333333333333,
+        "arrest_pct": 18.120805369127517,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 669.9459771487476
+      },
+      {
+        "cluster": 22,
+        "records": 144,
+        "share_pct": 0.96,
+        "arrest_pct": 22.22222222222222,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 753.3739927532976
+      },
+      {
+        "cluster": 20,
+        "records": 135,
+        "share_pct": 0.9,
+        "arrest_pct": 14.074074074074074,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 716.7785145802958
+      },
+      {
+        "cluster": 14,
+        "records": 132,
+        "share_pct": 0.88,
+        "arrest_pct": 12.878787878787879,
+        "top_crime": "THEFT",
+        "mean_radius_m": 888.5653938652096
+      },
+      {
+        "cluster": 13,
+        "records": 128,
+        "share_pct": 0.853333333333333,
+        "arrest_pct": 17.1875,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 601.4656060881084
+      },
+      {
+        "cluster": 17,
+        "records": 109,
+        "share_pct": 0.726666666666667,
+        "arrest_pct": 25.688073394495415,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 459.5062460233193
+      },
+      {
+        "cluster": 1,
+        "records": 93,
+        "share_pct": 0.62,
+        "arrest_pct": 20.43010752688172,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 530.0590234737133
+      },
+      {
+        "cluster": 15,
+        "records": 87,
+        "share_pct": 0.58,
+        "arrest_pct": 14.942528735632186,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 578.3510613309888
+      },
+      {
+        "cluster": 18,
+        "records": 87,
+        "share_pct": 0.58,
+        "arrest_pct": 11.494252873563218,
+        "top_crime": "THEFT",
+        "mean_radius_m": 513.9054652705033
+      },
+      {
+        "cluster": 0,
+        "records": 84,
+        "share_pct": 0.56,
+        "arrest_pct": 11.904761904761903,
+        "top_crime": "THEFT",
+        "mean_radius_m": 426.6585575077835
+      },
+      {
+        "cluster": 24,
+        "records": 83,
+        "share_pct": 0.553333333333333,
+        "arrest_pct": 14.457831325301203,
+        "top_crime": "THEFT",
+        "mean_radius_m": 616.1208290890432
+      },
+      {
+        "cluster": 8,
+        "records": 65,
+        "share_pct": 0.433333333333333,
+        "arrest_pct": 12.307692307692308,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 462.82342985596335
+      },
+      {
+        "cluster": 12,
+        "records": 64,
+        "share_pct": 0.426666666666667,
+        "arrest_pct": 6.25,
+        "top_crime": "THEFT",
+        "mean_radius_m": 426.9955862009431
+      },
+      {
+        "cluster": 25,
+        "records": 62,
+        "share_pct": 0.413333333333333,
+        "arrest_pct": 20.967741935483872,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 492.88256396543517
+      },
+      {
+        "cluster": 26,
+        "records": 59,
+        "share_pct": 0.393333333333333,
+        "arrest_pct": 16.94915254237288,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 371.5372502167019
+      },
+      {
+        "cluster": 19,
+        "records": 58,
+        "share_pct": 0.386666666666667,
+        "arrest_pct": 17.24137931034483,
+        "top_crime": "THEFT",
+        "mean_radius_m": 445.4850169021733
+      },
+      {
+        "cluster": 23,
+        "records": 58,
+        "share_pct": 0.386666666666667,
+        "arrest_pct": 18.96551724137931,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 448.45821082250785
+      },
+      {
+        "cluster": 6,
+        "records": 56,
+        "share_pct": 0.373333333333333,
+        "arrest_pct": 19.642857142857142,
+        "top_crime": "THEFT",
+        "mean_radius_m": 248.18403499221853
+      },
+      {
+        "cluster": 21,
+        "records": 52,
+        "share_pct": 0.346666666666667,
+        "arrest_pct": 34.61538461538461,
+        "top_crime": "BATTERY",
+        "mean_radius_m": 329.76462043476636
+      }
+    ],
+    "optics_xi_selection": [
+      {
+        "min_samples": 20,
+        "xi": 0.05,
+        "clusters": 2,
+        "assigned": 397,
+        "noise": 14603,
+        "coverage": 0.026466666666667,
+        "largest_assigned_share": 0.576826196473552,
+        "clustered_silhouette": 0.971164198239595
+      },
+      {
+        "min_samples": 20,
+        "xi": 0.1,
+        "clusters": 1,
+        "assigned": 14910,
+        "noise": 90,
+        "coverage": 0.994,
+        "largest_assigned_share": 1.0,
+        "clustered_silhouette": null
+      },
+      {
+        "min_samples": 20,
+        "xi": 0.15,
+        "clusters": 1,
+        "assigned": 14910,
+        "noise": 90,
+        "coverage": 0.994,
+        "largest_assigned_share": 1.0,
+        "clustered_silhouette": null
+      },
+      {
+        "min_samples": 40,
+        "xi": 0.05,
+        "clusters": 1,
+        "assigned": 14830,
+        "noise": 170,
+        "coverage": 0.988666666666667,
+        "largest_assigned_share": 1.0,
+        "clustered_silhouette": null
+      },
+      {
+        "min_samples": 40,
+        "xi": 0.1,
+        "clusters": 1,
+        "assigned": 14830,
+        "noise": 170,
+        "coverage": 0.988666666666667,
+        "largest_assigned_share": 1.0,
+        "clustered_silhouette": null
+      },
+      {
+        "min_samples": 40,
+        "xi": 0.15,
+        "clusters": 1,
+        "assigned": 14830,
+        "noise": 170,
+        "coverage": 0.988666666666667,
+        "largest_assigned_share": 1.0,
+        "clustered_silhouette": null
+      }
+    ],
+    "optics_sensitivity": [
+      {
+        "clusters": 19,
+        "assigned": 10525,
+        "noise": 4475,
+        "coverage": 0.701666666666667,
+        "largest_assigned_share": 0.384418052256532,
+        "clustered_silhouette": 0.041931184996065,
+        "overlap_records": 968,
+        "both_assigned": 632,
+        "overlap_ari_including_noise": 0.721833607638732,
+        "overlap_ari_both_assigned": 0.752562163455309
+      }
+    ],
+    "spatial_comparison": [
+      {
+        "algorithm": "K-Means",
+        "clusters": 2,
+        "assigned": 15000,
+        "noise": 0,
+        "coverage": 1.0,
+        "largest_assigned_share": 0.5582,
+        "clustered_silhouette": 0.542050719510153,
+        "silhouette_on_optics_assigned": 0.570183407429493
+      },
+      {
+        "algorithm": "OPTICS",
+        "clusters": 27,
+        "assigned": 10742,
+        "noise": 4258,
+        "coverage": 0.716133333333333,
+        "largest_assigned_share": 0.394246881400112,
+        "clustered_silhouette": -0.054444104187278,
+        "silhouette_on_optics_assigned": -0.054444104187278
+      }
+    ]
+  }
 }
