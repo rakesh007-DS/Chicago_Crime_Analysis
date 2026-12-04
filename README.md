@@ -1,118 +1,59 @@
 # Chicago Crime Analysis
 
-## Project Objective
+A Programming for Data Science project using recorded Chicago crime events to explore geographical concentrations, frequent patterns and temporal trends.
 
-This project analyzes recorded crimes in Chicago using Python,
-statistical analysis, data visualization, machine learning and
-time-series forecasting.
+**Dataset:** [Chicago Data Portal — Crimes, One Year Prior to Present](https://data.cityofchicago.org/api/views/x2n5-8w5q). Frozen snapshot: 26 November 2025 – 25 November 2026; 230,296 raw records, 229,785 after removing missing coordinates. All analyses use the same CSV.
 
-## Dataset
+## Project structure
 
-Source: [Chicago Data Portal](https://data.cityofchicago.org/)
+```text
+data/        Shared frozen dataset
+notebooks/   Executable analyses with saved outputs
+results/     Exported tables and interactive maps, grouped by analysis
+docs/        Integration notes and methodology
+```
 
-- File: chicago_crimes.csv
-- Total records: 230,296
-- Start date: November 26, 2025
-- End date: November 25, 2026
+## Analysis
 
-All team members use the same CSV file available in this repository
-to ensure consistent and reproducible results.
-
-## Technologies
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Folium
-- Prophet
-- Dash
-- Jupyter Notebook
-
-## Team Members and Responsibilities
-
-| Team Member | Responsibilities |
+| Component | Notebook / status |
 |---|---|
-| Rakesh PALLEPOGU | Crime data grouping, statistical analysis, visualizations, K-Means clustering and GitHub repository management. |
-| Mahij Khantilgiri GOSAI | Spatial clustering, K-Means, OPTICS, crime hotspot mapping and Apriori association rules. |
-| Russine POUELMO NGONDIA | Exploratory Data Analysis, Prophet forecasting and final notebook integration. |
-| Dinh Chi NGUYEN | Weather data integration, weather-related crime analysis and interactive Dash dashboard. |
+| Exploration and grouping | [01_exploration_and_grouping.ipynb](notebooks/01_exploration_and_grouping.ipynb) |
+| K-Means, OPTICS and Apriori | [02_spatial_and_patterns.ipynb](notebooks/02_spatial_and_patterns.ipynb) |
+| Prophet forecasting | Awaiting team integration |
+| Weather analysis and Dash dashboard | Awaiting team integration |
 
-## Four Main Analyses
+The first notebook retains the original standardized-coordinate K-Means baseline. The second uses projected metre-based coordinates and contains the updated spatial results. See [integration notes](docs/spatial_and_patterns.md) and [results](results/spatial_patterns/).
 
-### 1. Statistical Crime Analysis
+## Run locally
 
-- Data cleaning and preprocessing
-- Crime type distribution
-- Hourly, daily and monthly crime patterns
-- Arrest rate analysis
-- Geographical crime distribution
+Python 3.12 recommended.
 
-### 2. Spatial Clustering and Association Rules
+```bash
+git clone https://github.com/rakesh007-DS/Chicago_Crime_Analysis.git
+cd Chicago_Crime_Analysis
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m jupyter lab
+```
 
-- K-Means clustering
-- OPTICS clustering
-- Silhouette Score evaluation
-- Identification of crime hotspots
-- Apriori association rule mining
-- Interactive geographical maps
+Open a notebook in `notebooks/`, select the project Python kernel and run all cells. Each notebook resolves the shared CSV and output locations automatically. HTML maps need internet access for the basemap and Leaflet assets. The dataset is already included; do not download a newer rolling snapshot for comparisons.
 
-### 3. Time-Series Analysis and Forecasting
+## Integration
 
-- Historical crime trends
-- Temporal patterns and seasonality
-- Crime count forecasting using Prophet
+For new team notebooks, use the shared loader with `data/chicago_crimes.csv` when running from the repository root (or `../data/chicago_crimes.csv` from `notebooks/`). Spatial results previously in `results/mj/` now live in `results/spatial_patterns/`. The final notebook should use the current paths.
 
-### 4. Weather Analysis and Interactive Dashboard
+## Team
 
-- External weather data integration
-- Analysis of relationships between weather and crime
-- Interactive visualization using Dash
-
-## Repository Structure
-
-- Chicago_Crimes.ipynb: Current analysis notebook
-- chicago_crimes.csv: Shared crime dataset
-- requirements.txt: Python dependencies
-- results/: Exported analytical results
-- chicago_crime_clusters.html: Interactive cluster map
-- chicago_crime_heatmap.html: Interactive crime heatmap
-
-Additional team analyses will be integrated into the final project.
-
-## How to Run
-
-1. Clone the repository:
-
-   git clone https://github.com/rakesh007-DS/Chicago_Crime_Analysis.git
-
-2. Enter the project directory:
-
-   cd Chicago_Crime_Analysis
-
-3. Install the required libraries:
-
-   pip install -r requirements.txt
-
-4. Launch Jupyter Notebook:
-
-   jupyter notebook
-
-5. Open Chicago_Crimes.ipynb and select Run All.
-
-The shared CSV is already included in the repository.
+| Member | Responsibilities |
+|---|---|
+| Rakesh PALLEPOGU | Grouping, statistics, visualizations, original K-Means baseline, repository |
+| Mahij Khantilgiri GOSAI | K-Means, OPTICS, maps, Apriori |
+| Russine POUELMO NGONDIA | Exploration, Prophet, final notebook integration |
+| Dinh Chi NGUYEN | Weather analysis, Dash dashboard |
 
 ## Limitations
 
-The analysis is based on recorded crime incidents and may not
-represent all crimes that occurred.
+Counts describe recorded offenses, not population-adjusted risk. Midnight may represent approximate occurrence times. OPTICS uses a reproducible sample; the cluster boundaries are exploratory. Association rules are not causal. Future forecasts concern aggregate counts, not individual crimes.
 
-The midnight crime peak may be influenced by incidents with
-unknown or approximate occurrence times recorded at 00:00.
-
-Prophet forecasts aggregate crime counts based on historical
-patterns. These forecasts are estimates, not guarantees, and
-do not predict individual crimes or individual crime risk.
-
+The final submission will integrate the functions into one notebook with a main block and launch the dashboard, following the instructor's requirements. This repository still contains the separate team analyses pending that integration.
