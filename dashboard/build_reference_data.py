@@ -1,17 +1,16 @@
-"""Download the reference data used by the dashboard. Run once; the outputs are committed.
+"""Download the boundary layers used by the dashboard maps. Run once; the outputs are committed.
 
     python -m dashboard.build_reference_data
 
-- data/chicago_weather.csv: Chi's Open-Meteo request, restricted to the frozen crime dates.
 - dashboard/assets/geo/*.geojson: official City of Chicago boundaries, simplified for the browser.
+
+The weather table is not built here: the dashboard reads data/chicago_weather.csv from Chi's notebook 03.
 """
 import json
 from pathlib import Path
 
 import numpy as np
 import requests
-
-from dashboard.weather import get_chicago_weather
 
 ROOT = Path(__file__).resolve().parents[1]
 GEO_DIR = ROOT / "dashboard" / "assets" / "geo"
@@ -77,6 +76,3 @@ if __name__ == "__main__":
     for layer, (address, tol) in SOURCES.items():
         out = build_boundary(layer, address, tol)
         print(f"{out.relative_to(ROOT)}: {out.stat().st_size / 1024:.0f} KB")
-    # Same request as Chi's notebook, limited to the frozen dataset coverage.
-    weather = get_chicago_weather("2025-11-26", "2026-11-25")
-    print(f"data/chicago_weather.csv: {len(weather)} days")

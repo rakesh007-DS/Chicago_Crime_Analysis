@@ -1,52 +1,33 @@
-"""Weather and crime analysis by Dinh Chi NGUYEN (feature/chi-dashboard, Part4_weather_and_dashboard.ipynb).
+"""Weather and crime analysis by Dinh Chi NGUYEN (notebooks/03_weather_and_dashboard.ipynb).
 
-The functions below are Chi's, kept with their original logic. Only the file location changed:
-the weather table is stored in data/ so every team member reads the same frozen copy.
+The functions below are Chi's, kept with their original logic. The dashboard only reads his
+data/chicago_weather.csv; it never downloads or rewrites it. remove_incomplete_days drops his
+diagnostic prints, nothing else.
 """
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 
 TYPE_COL = "PRIMARY DESCRIPTION"
-CHICAGO_LAT, CHICAGO_LON = 41.88, -87.63
 TEMP_LABELS = ["Below 0°C", "0 to 10°C", "10 to 20°C", "Above 20°C"]
 WEATHER_PATH = Path(__file__).resolve().parents[1] / "data" / "chicago_weather.csv"
 
 
-# Role: get the daily weather in Chicago (Open-Meteo archive, free, no key)
-# Input: first and last date as text 'YYYY-MM-DD', name of the file used to save it
+# Role: read the daily weather saved by Chi's notebook
+# Input: path of data/chicago_weather.csv
 # Output: a table with one row per day (DATE, TEMP_MEAN, TEMP_MAX, TEMP_MIN, PRECIP_MM, SNOW_CM)
-def get_chicago_weather(start_date, end_date, file_name=WEATHER_PATH):
-    try:
-        return pd.read_csv(file_name, parse_dates=["DATE"])
-    except FileNotFoundError:
-        pass
+def read_chicago_weather(file_name=WEATHER_PATH):
+    return pd.read_csv(file_name, parse_dates=["DATE"])
 
-    params = {
-        "latitude": CHICAGO_LAT,
-        "longitude": CHICAGO_LON,
-        "start_date": start_date,
-        "end_date": end_date,
-        "daily": "temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum",
-        "timezone": "America/Chicago",
-    }
-    response = requests.get("https://archive-api.open-meteo.com/v1/archive", params=params, timeout=60)
-    response.raise_for_status()
 
-    weather = pd.DataFrame(response.json()["daily"]).rename(columns={
-        "time": "DATE",
-        "temperature_2m_mean": "TEMP_MEAN",
-        "temperature_2m_max": "TEMP_MAX",
-        "temperature_2m_min": "TEMP_MIN",
-        "precipitation_sum": "PRECIP_MM",
-        "snowfall_sum": "SNOW_CM",
-    })
-    weather["DATE"] = pd.to_datetime(weather["DATE"])
-    weather = weather.dropna(subset=["TEMP_MEAN"])
-    weather.to_csv(file_name, index=False)
-    return weather
+# Role: remove the first and the last day of the file (incomplete days)
+# Input: the crimes table
+# Output: the same table without the first and the last day
+def remove_incomplete_days(crimes):
+    days = crimes["DATE"].dt.normalize()
+    first_day, last_day = days.min(), days.max()
+    return crimes[(days > first_day) & (days < last_day)].copy()
 
 
 # Role: count the crimes per day and add the weather of that day

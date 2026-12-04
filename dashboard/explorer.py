@@ -219,7 +219,8 @@ def status_panel():
             html.Li(f"Partial edge days: {edges}. Per-day rates by month exclude them."),
             html.Li(f"{f['midnight_exact']:,} records carry exactly 00:00, often a default time."),
             html.Li(f"{f['ward_zero']} records have ward 0 and are left out of ward charts."),
-            html.Li("Weather: Open-Meteo historical archive for 41.88° N, 87.63° W, saved as data/chicago_weather.csv."),
+            html.Li("Weather: data/chicago_weather.csv from Chi's notebook 03 (Open-Meteo archive, 41.88° N, "
+                    "87.63° W), complete days only, so weather views leave out the partial edge days."),
             html.Li("Counts describe reported offences, not population-adjusted risk."),
         ]), kicker="METHOD", expand=False),
     ])

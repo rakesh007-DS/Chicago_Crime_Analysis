@@ -36,7 +36,7 @@ STATUS = [
     ("K-Means on projected coordinates", "Mahij Gosai", "verified", "results/spatial_patterns/"),
     ("OPTICS density clustering", "Mahij Gosai", "verified", "results/spatial_patterns/"),
     ("Apriori association rules", "Mahij Gosai", "verified", "results/spatial_patterns/"),
-    ("Weather and crime", "Dinh Chi NGUYEN", "integrated", "feature/chi-dashboard, recomputed on the frozen CSV"),
+    ("Weather and crime", "Dinh Chi NGUYEN", "verified", "notebooks/03_weather_and_dashboard.ipynb"),
     ("Prophet forecasting", "Russine POUELMO NGONDIA", "pending", "expects results/forecasting/"),
     ("Final combined notebook", "Russine POUELMO NGONDIA", "pending", "team integration"),
 ]
@@ -175,13 +175,14 @@ def geojson(name):
     return json.loads((GEO / f"{name}.geojson").read_text())
 
 
-# ---------- weather (Chi's functions on the frozen data) ----------
+# ---------- weather (Chi's notebook 03 and his data/chicago_weather.csv) ----------
 
 @lru_cache(maxsize=1)
 def weather():
+    """Chi's table covers complete days only, so joining on it also drops the partial edge days."""
     try:
-        return chi.get_chicago_weather("2025-11-26", "2026-11-25")
-    except Exception:  # offline and no cached file: the chapter shows its pending state
+        return chi.read_chicago_weather()
+    except FileNotFoundError:
         return None
 
 
@@ -194,18 +195,18 @@ def weather_daily(df=None):
 
 @lru_cache(maxsize=1)
 def weather_results():
+    """Same steps and numbers as notebook 03; the snowfall split is the only addition."""
     w = weather()
     if w is None:
         return None
-    daily = weather_daily()
-    ind = chi.weather_indicators(daily)
-    complete = daily[~daily["DATE"].isin(list(facts()["partial_days"]))]
+    full = chi.remove_incomplete_days(crimes())
+    daily = chi.build_daily_table(full, w)
     snow = daily.assign(SNOW_DAY=np.where(daily["SNOW_CM"] >= 1, "Snow ≥ 1 cm", "No snow"))
     return {
         "daily": daily,
-        "indicators": ind,
-        "sensitivity": chi.temperature_sensitivity_by_type(crimes(), w),
-        "r_complete_days": complete["CRIMES"].corr(complete["TEMP_MEAN"]),
+        "records": len(full),
+        "indicators": chi.weather_indicators(daily),
+        "sensitivity": chi.temperature_sensitivity_by_type(full, w),
         "by_snow": snow.groupby("SNOW_DAY")["CRIMES"].agg(["mean", "count"]).round(1),
     }
 

@@ -452,8 +452,7 @@ def weather_chapter():
             html.Div(className="weather-grid", **{"data-lazy": "ch06"}, children=[
                 html.Div(className="weather-stats", children=[
                     stat(f"r = {ind['correlation']:.2f}", "daily records vs mean temperature",
-                         f"{w['r_complete_days']:.2f} without the two partial days", cls="stat--big",
-                         ),
+                         f"{len(w['daily'])} complete days · partial first and last days removed", cls="stat--big"),
                     stat(f"+{ind['crimes_per_degree']:.1f}", "records per day for each extra °C", "slope of the trend line"),
                     html.Div(className="atmo-cards", children=[
                         html.Button(className="atmo-card", **{"data-atmo": "warm"}, children=[
@@ -475,7 +474,8 @@ def weather_chapter():
                     ]),
                     note("Warm days are also summer days: longer evenings, school holidays, more people outside. "
                          "Temperature and season move together, so this is correlation, not causation. "
-                         "Rain barely moves the daily count; the 17 snow days are few and all in winter."),
+                         f"Rain barely moves the daily count; the {int(snow.loc['Snow ≥ 1 cm', 'count'])} snow days "
+                         "are few and all in winter."),
                 ]),
                 html.Div(className="weather-charts", children=[
                     panel("Records and temperature through the year", graph("w-line"), kicker="7-DAY AVERAGES",
@@ -494,9 +494,10 @@ def weather_chapter():
                                   "hover for the number of days."),
                 ]),
             ]),
-            note("Analysis and functions by Dinh Chi NGUYEN (feature/chi-dashboard), recomputed here on the team's "
-                 "frozen crime file. Snowfall comparison added with the same daily table. Weather: Open-Meteo "
-                 "historical archive, CC BY 4.0.", cls="credit-note"),
+            note("Analysis, functions and weather table by Dinh Chi NGUYEN (notebooks/03_weather_and_dashboard.ipynb). "
+                 f"The figures above are his notebook's results on {w['records']:,} records from complete days; the "
+                 "snowfall comparison is added with the same daily table. Weather: Open-Meteo historical archive, "
+                 "CC BY 4.0.", cls="credit-note"),
         ]
     return chapter(6, "weather", "EXTERNAL DATASET", "Atmospheric intelligence",
                    "Daily Chicago weather joined to daily record counts. Temperature tracks the record closely; "
