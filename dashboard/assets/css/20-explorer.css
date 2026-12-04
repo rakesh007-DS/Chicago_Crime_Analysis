@@ -1,0 +1,70 @@
+/* Explorer Mode: dense, fast, presentation-ready. */
+
+.explorer { display: grid; grid-template-columns: 316px minmax(0, 1fr); min-height: 100vh; padding-top: var(--nav-h); }
+.ex-rail {
+  position: sticky; top: var(--nav-h); align-self: start; height: calc(100vh - var(--nav-h)); overflow: auto;
+  padding: var(--s5) var(--s5) var(--s6); border-right: 1px solid var(--line); background: rgba(10, 12, 16, .92);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-content: start;
+}
+.ex-rail > *, .ex-rail .ctrl { min-width: 0; }
+.ex-rail .dash-datepicker, .ex-rail .dash-datepicker-input-wrapper, .ex-rail .dd { width: 100%; max-width: 100%; box-sizing: border-box; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rail-note { font-size: 12px; border-left: 1px solid var(--amber); padding-left: 10px; }
+.rail-actions { display: grid; gap: 8px; }
+.rail-actions .btn { justify-content: center; }
+.rail-keys p { margin: 0; font-size: 10px; letter-spacing: .06em; line-height: 1.9; }
+
+.ex-main { padding: var(--s5) var(--gutter) var(--s8); min-width: 0; }
+.ex-top { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: var(--s5); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.ex-title { font-size: clamp(34px, 3.6vw, 54px); letter-spacing: -.03em; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; border: 1px solid var(--line-2); justify-self: center; }
+.tabs label { position: relative; display: inline-flex; cursor: pointer; font: 500 11px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tabs label + label { border-left: 1px solid var(--line-2); }
+.tabs input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.tabs label > span, .tabs label { padding: 0; }
+.tabs .tab-text, .tabs label { padding: 10px 14px; }
+.tabs label:has(input:checked), .tabs label:has(input:checked) * { background: var(--amber); color: var(--midnight) !important; }
+.tabs label:has(input:focus-visible) { outline: 1px solid var(--ivory); outline-offset: -3px; }
+.tabs label:hover:not(:has(input:checked)) { color: var(--ivory); }
+
+.kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: var(--s5) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kpi-strip .stat { padding: var(--s4) var(--s4) var(--s4) 0; }
+.kpi-strip .stat + .stat { border-left: 1px solid var(--line); padding-left: var(--s4); }
+.kpi-strip .stat-value { font-size: clamp(24px, 2.4vw, 36px); }
+.ex-content { min-height: 60vh; }
+.ex-panel { display: grid; gap: var(--s4); }
+.ex-grid-map { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s4); }
+.panel--map .panel-body { position: relative; }
+.ex-map { overflow: hidden; }
+.seg { position: absolute; z-index: 3; top: 10px; left: 10px; display: flex; gap: 14px; background: rgba(8, 10, 13, .88); border: 1px solid var(--line-2); padding: 8px 12px; }
+.ex-geo { height: 74vh; min-height: 540px; }
+.ex-geo .geo-frame { height: 100%; }
+.ex-forecast .pending { max-width: 760px; }
+.team { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.team li { display: grid; gap: 2px; font-size: 13.5px; }
+.team li span { color: var(--muted); }
+
+/* Dash 4 date picker */
+.dash-datepicker, .dash-datepicker-input-wrapper { font-family: var(--f-mono) !important; }
+.ex-rail input { background: var(--ink); }
+
+/* presentation mode: larger type, no rail */
+body.presenting .explorer { grid-template-columns: 0 minmax(0, 1fr); }
+body.presenting .ex-rail { visibility: hidden; padding: 0; width: 0; }
+body.presenting .ex-main { padding-top: var(--s4); }
+body.presenting .panel-title { font-size: 22px; }
+body.presenting .info-body { font-size: 15px; }
+body.presenting .grain { display: none; }
+
+@media (max-width: 1100px) {
+  .explorer { grid-template-columns: 1fr; }
+  .ex-rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .rail-keys { display: none; }
+  .ex-top { grid-template-columns: 1fr; justify-items: start; }
+  .tabs { justify-self: stretch; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: 100%; }
+  .tabs label { white-space: nowrap; flex: none; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .kpi-strip .stat + .stat { border-left: 0; padding-left: 0; }
+  .ex-grid-map { grid-template-columns: 1fr; }
+  .ex-map { height: 420px !important; }
+}
