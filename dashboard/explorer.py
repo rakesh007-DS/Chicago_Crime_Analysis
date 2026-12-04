@@ -3,7 +3,7 @@ import pandas as pd
 from dash import dcc, html
 
 from dashboard import data, figures as fx
-from dashboard.components import graph, note, panel, pending, scope, stat, status_chip
+from dashboard.components import graph, icon, img, note, panel, pending, scope, stat, status_chip
 from dashboard.story import apriori_block, comparison_table, forecast_pending, geo_block, limitations
 from dashboard.theme import MAP_CONFIG
 
@@ -29,7 +29,7 @@ def rail():
     f = data.facts()
     types = data.crimes()["PRIMARY DESCRIPTION"].value_counts().index.tolist()
     return html.Aside(className="ex-rail", **{"aria-label": "Filters"}, children=[
-        html.P("FILTERS", className="kicker mono"),
+        html.P([icon("folder"), "CASE FILTERS"], className="rail-title px"),
         html.Div(className="ctrl", children=[
             html.Label("Date range", htmlFor="ex-dates"),
             dcc.DatePickerRange(id="ex-dates", min_date_allowed=f["start"].date(), max_date_allowed=f["end"].date(),
@@ -53,8 +53,8 @@ def rail():
         note("Filters change record counts, maps, time charts and weather. Clustering and Apriori results "
              "are fixed notebook outputs and do not respond.", cls="rail-note"),
         html.Div(className="rail-actions", children=[
-            html.Button("Reset filters", id="ex-reset", className="btn btn--ghost btn--sm", n_clicks=0),
-            html.Button("Export aggregates (CSV)", id="ex-export", className="btn btn--ghost btn--sm", n_clicks=0),
+            html.Button([icon("reset"), "Reset filters"], id="ex-reset", className="btn btn--ghost btn--sm", n_clicks=0),
+            html.Button([icon("download"), "Export aggregates (CSV)"], id="ex-export", className="btn btn--ghost btn--sm", n_clicks=0),
             dcc.Download(id="ex-download"),
         ]),
         html.Div(className="rail-keys mono dim", children=[
@@ -161,7 +161,7 @@ def rules_panel():
                           "of records with the antecedent that also have the consequent. Lift: confidence divided by "
                           "the consequent's overall share; 1 means no association. Marker size follows lift."),
             html.Div(className="stack", children=[
-                html.Button("Export filtered rules (CSV)", id="ex-rules-export", className="btn btn--ghost btn--sm"),
+                html.Button([icon("download"), "Export filtered rules (CSV)"], id="ex-rules-export", className="btn btn--ghost btn--sm"),
                 dcc.Download(id="ex-rules-download"),
             ]),
         ]),
@@ -214,7 +214,7 @@ def status_panel():
         ]),
         panel("Data notes", html.Ul(className="limits", children=[
             html.Li(["Dataset: ", html.A("Crimes — One year prior to present", href=data.SOURCE_URL, target="_blank",
-                                         rel="noopener"), f", City of Chicago. Frozen file data/chicago_crimes.csv."]),
+                                         rel="noopener"), ", City of Chicago. Frozen file data/chicago_crimes.csv."]),
             html.Li(f"{f['raw_records']:,} raw rows; {f['dropped']} without coordinates removed, leaving {f['records']:,}."),
             html.Li(f"Partial edge days: {edges}. Per-day rates by month exclude them."),
             html.Li(f"{f['midnight_exact']:,} records carry exactly 00:00, often a default time."),
@@ -238,16 +238,19 @@ def layout(panel_key="records"):
         rail(),
         html.Div(className="ex-main", children=[
             html.Div(className="ex-top", children=[
-                html.Div([html.P(["INTELLIGENCE CENTRE · ", html.Span(f"{f['records']:,} RECORDS", className="amber")],
-                                 className="kicker mono"),
-                          html.H1("Explorer", className="ex-title")]),
+                html.Div(className="ex-id", children=[
+                    img("characters/team.webp", cls="ex-squad", width=436, height=244),
+                    html.Div([html.P([html.Span("HQ", className="ch-tab"), f"{f['records']:,} RECORDS · EXPLORER MODE"],
+                                     className="kicker"),
+                              html.H1("Intelligence Centre", className="ex-title")]),
+                ]),
                 dcc.RadioItems(id="ex-panel", options=[{"label": lab, "value": key} for key, lab in PANELS],
                                value=panel_key, className="tabs", inline=True),
                 html.Button("Present", id="ex-present", className="btn btn--ghost btn--sm",
                             title="Full-screen presentation mode (F)"),
             ]),
             html.Div(id="ex-kpis", className="kpi-strip", **{"aria-live": "polite"}),
-            dcc.Loading(html.Div(id="ex-content", className="ex-content"), type="dot", color="#FFB547",
+            dcc.Loading(html.Div(id="ex-content", className="ex-content"), type="dot", color="#D93632",
                         delay_show=250, overlay_style={"visibility": "visible", "opacity": 0.6}),
             dcc.Store(id="ex-filter"),
         ]),

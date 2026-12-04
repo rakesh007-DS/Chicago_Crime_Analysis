@@ -1,50 +1,54 @@
-"""Design tokens shared by Python figures. CSS mirrors these in assets/css/00-tokens.css."""
+"""Design tokens shared by Python figures. assets/css/00-base.css mirrors the same palette."""
 import plotly.graph_objects as go
 import plotly.io as pio
 
-MIDNIGHT = "#080A0D"
-CHARCOAL = "#14181E"
-AMBER = "#FFB547"
-RED = "#E5484D"
-STEEL = "#6495ED"
-IVORY = "#F2F0E9"
-MUTED = "#8A8F98"
-FAINT = "rgba(242,240,233,0.07)"
-LINE = "rgba(242,240,233,0.16)"
+CREAM = "#F7E5BC"
+PAPER = "#FCF2DA"
+NAVY = "#14283D"
+RED = "#D93632"
+MUSTARD = "#F9BE32"
+TEAL = "#168C88"
+TERRA = "#C96B38"
+CORAL = "#F17B65"
+INK = "#182022"
+MUTED = "#6B6355"
+FAINT = "rgba(24,32,34,0.08)"
+LINE = "rgba(24,32,34,0.22)"
 
-HEAD = "Space Grotesk, Helvetica Neue, Arial, sans-serif"
 BODY = "Inter, Helvetica Neue, Arial, sans-serif"
-MONO = "IBM Plex Mono, SFMono-Regular, Menlo, monospace"
+COND = "Barlow Condensed, Arial Narrow, sans-serif"
+PIXEL = "Pixelify Sans, Inter, sans-serif"
+MONO = COND  # numeric labels use the condensed face; long text stays in Inter
 
-# Ordered warm-to-cool so neighbouring OPTICS labels stay distinguishable.
-CLUSTER_TONES = ["#FFB547", "#6495ED", "#E5484D", "#F2F0E9", "#C98A2E", "#8FB3F5", "#F08A5D",
-                 "#B9C3D1", "#FFD38A", "#4A6FB8", "#B8343A", "#D9C9A3", "#7FA0C9", "#FF8F6B"]
-KMEANS_TONES = {0: AMBER, 1: STEEL}
-NOISE = "#3A3F47"
+# Fourteen distinguishable tones for OPTICS, ordered so neighbouring labels contrast.
+CLUSTER_TONES = ["#D93632", "#168C88", "#F9BE32", "#14283D", "#F17B65", "#5E8A2E", "#C96B38", "#3F7FBF",
+                 "#8E2420", "#0E5E5B", "#E8862A", "#7B4B6A", "#A8781E", "#E58FA0"]
+KMEANS_TONES = {0: TEAL, 1: RED}
+NOISE = "#B3A58A"
 
-AMBER_SCALE = [[0, "rgba(255,181,71,0.05)"], [0.35, "rgba(255,181,71,0.35)"],
-               [0.7, "#FFB547"], [1, "#FFF1D6"]]
+DENSITY_SCALE = [[0, "rgba(249,190,50,0.30)"], [0.4, "#F9BE32"], [0.7, "#F17B65"], [0.88, "#D93632"], [1, "#7A1C1A"]]
+HEAT_SCALE = [[0, "#FCF2DA"], [0.35, "#F9BE32"], [0.7, "#F17B65"], [1, "#D93632"]]
 
 
 def cluster_color(label):
     return NOISE if label == -1 else CLUSTER_TONES[label % len(CLUSTER_TONES)]
 
 
+_axis = dict(gridcolor=FAINT, zerolinecolor=LINE, linecolor=INK, tickcolor=LINE, linewidth=1.5,
+             tickfont=dict(family=COND, size=12, color=MUTED), title_font=dict(family=COND, size=13, color=MUTED))
+
 pio.templates["after_dark"] = go.layout.Template(layout=dict(
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family=BODY, color=IVORY, size=12),
-    colorway=[AMBER, STEEL, RED, IVORY, "#C98A2E", "#8FB3F5"],
+    font=dict(family=BODY, color=INK, size=12),
+    colorway=[RED, TEAL, MUSTARD, NAVY, CORAL, TERRA],
     margin=dict(l=8, r=8, t=8, b=8),
-    xaxis=dict(gridcolor=FAINT, zerolinecolor=LINE, linecolor=LINE, tickcolor=LINE,
-               tickfont=dict(family=MONO, size=10, color=MUTED), title_font=dict(size=11, color=MUTED)),
-    yaxis=dict(gridcolor=FAINT, zerolinecolor=LINE, linecolor=LINE, tickcolor=LINE,
-               tickfont=dict(family=MONO, size=10, color=MUTED), title_font=dict(size=11, color=MUTED)),
-    hoverlabel=dict(bgcolor=CHARCOAL, bordercolor=AMBER, font=dict(family=MONO, size=11, color=IVORY)),
-    legend=dict(font=dict(family=MONO, size=10, color=MUTED), bgcolor="rgba(0,0,0,0)"),
+    xaxis=_axis, yaxis=_axis,
+    hoverlabel=dict(bgcolor=PAPER, bordercolor=INK, font=dict(family=BODY, size=12, color=INK)),
+    legend=dict(font=dict(family=COND, size=12, color=INK), bgcolor="rgba(0,0,0,0)"),
     polar=dict(bgcolor="rgba(0,0,0,0)",
-               angularaxis=dict(gridcolor=FAINT, linecolor=LINE, tickfont=dict(family=MONO, size=10, color=MUTED)),
-               radialaxis=dict(gridcolor=FAINT, linecolor=LINE, tickfont=dict(family=MONO, size=9, color=MUTED))),
+               angularaxis=dict(gridcolor=FAINT, linecolor=INK, tickfont=dict(family=COND, size=11, color=MUTED)),
+               radialaxis=dict(gridcolor=FAINT, linecolor=LINE, tickfont=dict(family=COND, size=10, color=MUTED))),
 ))
 pio.templates.default = "after_dark"
 

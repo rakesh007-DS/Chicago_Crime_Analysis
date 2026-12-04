@@ -8,10 +8,11 @@ import math
 import numpy as np
 
 from dashboard import data
-from dashboard.theme import AMBER, CHARCOAL, IVORY, MONO, MUTED, RED, STEEL
+from dashboard.theme import COND, CREAM, INK, MUSTARD, PAPER, RED
 
 FIELDS = ["Crime", "Time", "Location", "Arrest", "Domestic", "Day"]
-FIELD_COLORS = {"Crime": AMBER, "Location": STEEL, "Time": IVORY, "Day": MUTED, "Arrest": RED, "Domestic": "#F08A5D"}
+# Paper colour of each evidence card, by transaction field.
+FIELD_COLORS = {"Crime": "#F9D77E", "Location": "#A9D9D2", "Time": PAPER, "Day": CREAM, "Arrest": "#F4A99D", "Domestic": "#F8C9A0"}
 RX, RY = 540, 350
 
 
@@ -124,28 +125,29 @@ def build_elements(table, focus=None):
 
 STYLESHEET = [
     {"selector": "node.item", "style": {
-        "shape": "round-rectangle", "label": "data(label)", "width": "data(w)", "height": 22, "padding": "7px",
-        "background-color": CHARCOAL, "border-width": 1, "border-color": "#3A3F47", "color": IVORY,
-        "font-family": MONO, "font-size": 10, "text-valign": "center", "text-halign": "center",
+        "shape": "rectangle", "label": "data(label)", "width": "data(w)", "height": 24, "padding": "8px",
+        "background-color": PAPER, "border-width": 2, "border-color": INK, "color": INK,
+        "font-family": COND, "font-size": 12, "font-weight": 700, "text-valign": "center", "text-halign": "center",
         "text-transform": "uppercase", "transition-property": "opacity, border-color", "transition-duration": "250ms"}},
-    *[{"selector": f"node.{f.lower()}", "style": {"border-color": c, "border-width": 1.2}} for f, c in FIELD_COLORS.items()],
+    *[{"selector": f"node.{f.lower()}", "style": {"background-color": c}} for f, c in FIELD_COLORS.items()],
     {"selector": "node.rule", "style": {
-        "shape": "diamond", "width": "mapData(support, 0.01, 0.1, 12, 30)", "height": "mapData(support, 0.01, 0.1, 12, 30)",
-        "background-color": "mapData(lift, 1.2, 9.5, #6B4512, #FFD38A)", "border-width": 0, "label": "",
-        "transition-property": "opacity", "transition-duration": "250ms"}},
-    {"selector": "node.rule.lapsed", "style": {"border-width": 1.5, "border-color": RED, "border-style": "dashed",
-                                               "background-color": "#3A1A1C"}},
-    {"selector": "edge.ante", "style": {"width": 1, "line-color": "rgba(229,72,77,0.55)", "curve-style": "straight",
+        "shape": "ellipse", "width": "mapData(support, 0.01, 0.1, 13, 30)", "height": "mapData(support, 0.01, 0.1, 13, 30)",
+        "background-color": "mapData(lift, 1.2, 9.5, #F17B65, #8E2420)", "border-width": 2, "border-color": INK,
+        "label": "", "transition-property": "opacity", "transition-duration": "250ms"}},
+    {"selector": "node.rule.lapsed", "style": {"border-width": 2, "border-color": INK, "border-style": "dashed",
+                                               "background-color": PAPER}},
+    {"selector": "edge.ante", "style": {"width": 2, "line-color": RED, "curve-style": "straight", "opacity": 0.85,
                                         "transition-property": "opacity", "transition-duration": "250ms"}},
-    {"selector": "edge.cons", "style": {"width": 1.4, "line-color": "rgba(255,181,71,0.7)", "curve-style": "straight",
-                                        "target-arrow-shape": "triangle", "target-arrow-color": AMBER,
-                                        "arrow-scale": 0.8, "transition-property": "opacity",
+    {"selector": "edge.cons", "style": {"width": 2.4, "line-color": INK, "curve-style": "straight",
+                                        "target-arrow-shape": "triangle", "target-arrow-color": INK,
+                                        "arrow-scale": 1, "transition-property": "opacity",
                                         "transition-duration": "250ms"}},
-    {"selector": ".faded", "style": {"opacity": 0.09}},
-    {"selector": "node.rule.focus", "style": {"border-width": 2, "border-color": IVORY, "label": "data(label)",
-                                              "color": IVORY, "font-family": MONO, "font-size": 9,
-                                              "text-margin-y": -12}},
-    {"selector": "node:selected", "style": {"border-width": 2, "border-color": AMBER}},
+    {"selector": ".faded", "style": {"opacity": 0.12}},
+    {"selector": "node.rule.focus", "style": {"border-width": 3, "border-color": INK, "label": "data(label)",
+                                              "color": INK, "font-family": COND, "font-size": 13, "font-weight": 800,
+                                              "text-margin-y": -14, "text-background-color": PAPER,
+                                              "text-background-opacity": 1, "text-background-padding": "2px"}},
+    {"selector": "node:selected", "style": {"border-width": 3, "border-color": MUSTARD}},
 ]
 
 

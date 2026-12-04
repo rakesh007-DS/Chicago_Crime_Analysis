@@ -31,7 +31,7 @@ def filter_rules(sup, conf, lift, query, persist):
 def _chip(item):
     field, value = item.split("=", 1)
     return html.Span([html.Span(field.upper(), className="chip-f"), value],
-                     className="item-chip", style={"--c": FIELD_COLORS.get(field, "#8A8F98")})
+                     className="item-chip", style={"--c": FIELD_COLORS.get(field, "#F7E5BC")})
 
 
 def _pct(v):
@@ -48,7 +48,7 @@ def inspector(prefix, table, focus):
                 ("Confidence", f"{100 * r.confidence:.1f}%", f"{100 * r.later_confidence:.1f}%"),
                 ("Lift", f"{r.lift:.2f}", f"{r.later_lift:.2f}")]
         return [
-            html.Div(className="case-top", children=[html.Span(f"CASE {focus}", className="mono amber"),
+            html.Div(className="case-top", children=[html.Span(f"CASE {focus}", className="mono accent"),
                                                      html.Span("PERSISTED" if r.persistent else "DID NOT PERSIST",
                                                                className="verdict " + ("ok" if r.persistent else "lapsed"))]),
             html.P("IF A RECORD HAS", className="kicker mono"),
@@ -67,7 +67,7 @@ def inspector(prefix, table, focus):
         as_ante = table.antecedent.map(lambda a: focus in split(a)).sum()
         as_cons = (table.consequent == focus).sum()
         return [
-            html.Div(className="case-top", children=[html.Span("ITEM", className="mono amber")]),
+            html.Div(className="case-top", children=[html.Span("ITEM", className="mono accent")]),
             html.Div([_chip(focus)], className="chips"),
             html.P(f"Present in {_pct(support)} of discovery records." if support is not None else "", className="interp"),
             html.P(f"Antecedent in {as_ante} and consequent in {as_cons} of the {len(table)} rules shown.", className="interp"),
@@ -75,8 +75,8 @@ def inspector(prefix, table, focus):
         ]
     persisted = int(table.persistent.sum())
     return [
-        html.Div(className="case-top", children=[html.Span("CASE FILE", className="mono amber")]),
-        html.P("Select a diamond (rule) or a card (item) on the board, or a rule from the list below.", className="interp"),
+        html.Div(className="case-top", children=[html.Span("CASE FILE", className="mono accent")]),
+        html.P("Select a pushpin (rule) or a card (item) on the board, or a rule from the list below.", className="interp"),
         html.Div(className="stat-row stat-row--tight", children=[
             stat(f"{len(table)}", "rules shown"), stat(f"{persisted}", "persisted"),
             stat(f"{table.lift.max():.2f}" if len(table) else "—", "highest lift")]),
@@ -113,7 +113,7 @@ def register_apriori(app, p, gate=None):
         t = filter_rules(sup, conf, lift, query, persist)
         top = [html.Li(html.Button(id={"type": f"{p}-pick", "index": r.rule_id}, className="top-rule", children=[
             html.Span(r.rule_id, className="mono dim"), html.Span(f"{r.antecedent} → {r.consequent}"),
-            html.Span(f"{r.lift:.2f}×", className="mono amber")])) for r in t.head(6).itertuples()]
+            html.Span(f"{r.lift:.2f}×", className="mono accent")])) for r in t.head(6).itertuples()]
         count = f"{len(t)} OF {len(data.rules())} RULES · {int(t.persistent.sum())} PERSISTED"
         return build_elements(t, focus), count, rules_table(p, t), top, inspector(p, t, focus)
 
@@ -257,7 +257,7 @@ def register(app):
             e = fx.empty()
             return fx.explorer_map(df), e, e, e, e, e
         types = fx.ranked_bars(df["PRIMARY DESCRIPTION"].value_counts().head(12), label_width=190)
-        types.update_traces(marker_color=[("#FFB547" if t in (f or {}).get("types", []) else "rgba(255,181,71,0.55)")
+        types.update_traces(marker_color=[("#D93632" if t in (f or {}).get("types", []) else "#F17B65")
                                           for t in df["PRIMARY DESCRIPTION"].value_counts().head(12).index[::-1]])
         return (fx.explorer_map(df, view, (f or {}).get("wards")), types, fx.timeline(df, show_forecast_zone=False),
                 fx.hour_clock(df), fx.week_heatmap(df),

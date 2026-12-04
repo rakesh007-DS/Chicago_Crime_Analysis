@@ -41,7 +41,7 @@
     });
     window.Plotly.restyle(gd, { visible: vis, 'marker.opacity': op });
     const noise = gd.data.findIndex((t) => t.meta === 'optics-noise');
-    if (noise >= 0) window.Plotly.restyle(gd, { 'marker.color': mode === 'noise' ? '#E5484D' : '#3A3F47' }, [noise]);
+    if (noise >= 0) window.Plotly.restyle(gd, { 'marker.color': mode === 'noise' ? '#D93632' : '#B3A58A' }, [noise]);
     const gb = plot(frame, 'b');
     if (ready(gb)) {
       window.Plotly.restyle(gb, { 'marker.opacity': gb.data.map((t) => {
@@ -83,7 +83,7 @@
     const label = (r) => r.cluster === -1 ? 'Noise' : m === 'kmeans' ? `Cluster ${r.cluster} · ${r.side}` : `Cluster ${r.cluster}`;
     box.innerHTML = `<h5>${m === 'kmeans' ? 'K-Means · all records' : 'OPTICS · 15,000 sample'}</h5>` + rows.map((r) =>
       `<button class="lg-row${frame._sel && frame._sel.cluster === r.cluster ? ' is-active' : ''}" data-cluster="${r.cluster}">
-        <span class="lg-dot" style="background:${mode === 'noise' && r.cluster === -1 ? '#E5484D' : r.color}"></span>
+        <span class="lg-dot" style="background:${mode === 'noise' && r.cluster === -1 ? '#D93632' : r.color}"></span>
         <span>${label(r)}</span><span>${fmt(r.records)}</span></button>`).join('');
   }
 
@@ -213,11 +213,11 @@
         const p = ev.points[0];
         if (!p || p.data.type !== 'choroplethmap') return;
         const n = p.data.locations.length;
-        window.Plotly.restyle(gd, { 'marker.line.width': [Array.from({ length: n }, (_, i) => (i === p.pointNumber ? 2.4 : 0.6))],
-          'marker.line.color': [Array.from({ length: n }, (_, i) => (i === p.pointNumber ? '#FFB547' : 'rgba(242,240,233,0.22)'))] }, [0]);
+        window.Plotly.restyle(gd, { 'marker.line.width': [Array.from({ length: n }, (_, i) => (i === p.pointNumber ? 3 : 0.8))],
+          'marker.line.color': [Array.from({ length: n }, (_, i) => (i === p.pointNumber ? '#D93632' : 'rgba(24,32,34,0.45)'))] }, [0]);
       });
       gd.on('plotly_unhover', () => {
-        if (gd.data[0] && gd.data[0].type === 'choroplethmap') window.Plotly.restyle(gd, { 'marker.line.width': 0.6, 'marker.line.color': 'rgba(242,240,233,0.22)' }, [0]);
+        if (gd.data[0] && gd.data[0].type === 'choroplethmap') window.Plotly.restyle(gd, { 'marker.line.width': 0.8, 'marker.line.color': 'rgba(24,32,34,0.45)' }, [0]);
       });
     }, 500);
   });
