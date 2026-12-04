@@ -1,12 +1,12 @@
 # Spatial clustering and frequent patterns
 
-Review notebook: [Part3_spatial_and_patterns.ipynb](../../Part3_spatial_and_patterns.ipynb).
+Review notebook: [02_spatial_and_patterns.ipynb](../notebooks/02_spatial_and_patterns.ipynb).
 
 ## Run
-From the repository root, install the dependencies in requirements.txt, select the Python environment in Jupyter and run all cells. The shared chicago_crimes.csv is already tracked in the repository. The notebook was executed on Python 3.12 with scikit-learn 1.9.1, pandas 3.1.2, mlxtend 0.25.0, pyproj 3.8.0 and Folium 1.0.0. No new dataset is needed.
+From the repository root, install the dependencies in requirements.txt, select the Python environment in Jupyter and run all cells of notebooks/02_spatial_and_patterns.ipynb. The shared data/chicago_crimes.csv is already tracked in the repository. The notebook was executed on Python 3.12 with scikit-learn 1.9.1, pandas 3.1.2, mlxtend 0.25.0, pyproj 3.8.0 and Folium 1.0.0. No new dataset is needed.
 
 ## Integration
-Copy the notebook's function definitions into the team notebook, then call run_spatial_and_patterns(crimes) from the final main block. It returns the tables and summary dictionary used to produce these exports. The final dashboard can load the CSV and JSON files directly without rerunning clustering or Apriori. Do not copy the standalone if __name__ block into the integrated notebook.
+Copy the notebook's function definitions into the team notebook, then call run_spatial_and_patterns(crimes) from the final main block. It returns the tables and summary dictionary used to produce the exports in results/spatial_patterns/. The final dashboard can load the CSV and JSON files directly without rerunning clustering or Apriori. Do not copy the standalone if __name__ block into the integrated notebook.
 
 ## Exports
 - summary.json: headline metrics and all seven spatial diagnostic tables under the spatial_tables key (K-Means selection and cluster summaries; OPTICS selection, Xi sweep, sensitivity and cluster summaries; matched-sample comparison).

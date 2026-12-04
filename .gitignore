@@ -1,7 +1,19 @@
-chicago_crimes.csv
-Untitled.ipynb
-.ipynb_checkpoints/
-__pycache__/
-.DS_Store
+# Python and Jupyter
 .venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
 .env
+.env.*
+!.env.example
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
+Untitled.ipynb
+
+# Local downloads (canonical dataset lives in data/)
+chicago_crimes.csv
+!data/chicago_crimes.csv
