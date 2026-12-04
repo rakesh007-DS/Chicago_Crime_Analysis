@@ -1,0 +1,572 @@
+"""Story Mode: seven chapters. Chapters 03-06 receive their figures lazily when scrolled near."""
+import dash_cytoscape as cyto
+import numpy as np
+from dash import dcc, html
+
+from dashboard import data, figures as fx
+from dashboard.components import chapter, graph, note, panel, pending, scope, stat, status_chip
+from dashboard.network import STYLESHEET
+from dashboard.theme import MAP_CONFIG
+
+TOP_TYPES = 12
+
+
+def _date(ts):
+    return f"{ts:%d %b %Y}"
+
+
+def lazy(key):
+    return dcc.Store(id=f"lazy-{key}", data=False)
+
+
+# ---------- 01 ----------
+
+def hero():
+    f = data.facts()
+    return html.Section(id="ch01", className="chapter hero", **{"data-chapter": "01", "aria-labelledby": "hero-title"},
+                        children=[
+        html.Div(className="hero-map", **{"aria-hidden": "true"}, children=[
+            html.Canvas(id="hero-density"),
+            html.Div(className="hero-coords mono", children=[
+                html.Span("41.6446° N", className="c-s"), html.Span("42.0225° N", className="c-n"),
+                html.Span("87.9397° W", className="c-w"), html.Span("87.5245° W", className="c-e"),
+            ]),
+        ]),
+        html.Div(className="hero-copy", children=[
+            html.P(["CASE FILE · ", html.Span("CHICAGO, IL", className="amber")], className="kicker mono intro-kicker"),
+            html.H1(id="hero-title", className="wordmark", children=[
+                html.Span("CHICAGO", className="wm-a"), html.Span("/", className="wm-slash"),
+                html.Span("AFTER DARK", className="wm-b"),
+            ]),
+            html.P("One city. One year. A story hidden in the data.", className="tagline"),
+            html.Div(className="hero-lines", children=[
+                html.P("One city.", className="hl"), html.P("One year.", className="hl"),
+                html.P([html.Span(f"{f['records']:,}", className="hero-count mono", **{"data-count": str(f["records"])}),
+                        " recorded crime records."], className="hl"),
+                html.P("What does the data reveal?", className="hl hl-q"),
+            ]),
+            html.Div(className="hero-actions", children=[
+                html.A("Begin the investigation", href="#ch02", className="btn btn--primary", **{"data-nav": "ch02"}),
+                dcc.Link("Enter Explorer Mode", href="/explorer", className="btn btn--ghost"),
+            ]),
+        ]),
+        html.A(className="scroll-cue", href="#brief", **{"aria-label": "Scroll to the investigation brief"},
+               children=[html.Span("SCROLL", className="mono"), html.Span(className="cue-line")]),
+    ])
+
+
+def brief():
+    f = data.facts()
+    s = data.spatial_summary()
+    w = data.weather_results()
+    steps = [
+        ("02", "Anatomy of crime", "What is recorded, when, and where in the city's administrative map."),
+        ("03", "The hidden geography", f"K-Means on all {f['records']:,} records; OPTICS on a {s['optics_sample']:,}-record sample."),
+        ("04", "Connecting the evidence", f"{s['rules']} Apriori rules, checked again on later records."),
+        ("05", "Beyond the present", "The daily record, and the Prophet forecast still in progress."),
+        ("06", "Atmospheric intelligence", "Daily weather from Open-Meteo joined to daily counts." if w else "Weather join pending."),
+        ("07", "The intelligence centre", "Filters, maps and every result in one place."),
+    ]
+    return html.Section(id="brief", className="chapter brief", children=[
+        html.Div(className="brief-grid", children=[
+            html.Div(className="brief-facts", children=[
+                html.P("THE EVIDENCE", className="kicker mono"),
+                html.Dl(className="facts", children=[
+                    html.Dt("Source"), html.Dd(html.A("Chicago Data Portal · Crimes, one year prior to present",
+                                                      href=data.SOURCE_URL, target="_blank", rel="noopener")),
+                    html.Dt("Coverage"), html.Dd(f"{_date(f['start'])} – {_date(f['end'])}"),
+                    html.Dt("Raw rows"), html.Dd(f"{f['raw_records']:,}", className="mono"),
+                    html.Dt("Analysed"), html.Dd([html.Span(f"{f['records']:,}", className="mono"),
+                                                  f" after removing {f['dropped']} rows without coordinates"]),
+                    html.Dt("Categories"), html.Dd(f"{f['types']} primary types · {f['wards']} wards · {f['beats']} beats"),
+                    html.Dt("Edges"), html.Dd(f"The first and last days are partial ({list(f['partial_days'].values())[0]} "
+                                              f"and {list(f['partial_days'].values())[1]} records); per-day rates skip them."),
+                ]),
+                note("A record is one reported offence. Counts describe policing and reporting as well as crime, "
+                     "and they are not adjusted for population."),
+            ]),
+            html.Ol(className="brief-steps", children=[
+                html.Li(html.A(href=f"#ch{n}", **{"data-nav": f"ch{n}"}, children=[
+                    html.Span(n, className="mono step-n"), html.Span(t, className="step-t"), html.Span(d, className="step-d")]))
+                for n, t, d in steps
+            ]),
+        ]),
+    ])
+
+
+# ---------- 02 ----------
+
+def crime_ranking():
+    counts = data.crimes()["PRIMARY DESCRIPTION"].value_counts()
+    top = counts.head(TOP_TYPES)
+    total = counts.sum()
+    rows = [html.Button(id={"type": "crime-pick", "index": "ALL"}, className="rank-row is-active", n_clicks=0,
+                        **{"aria-pressed": "true"}, children=[
+        html.Span("ALL RECORDS", className="rank-name"), html.Span(f"{total:,}", className="rank-val mono")])]
+    for i, (name, n) in enumerate(top.items(), 1):
+        rows.append(html.Button(id={"type": "crime-pick", "index": name}, className="rank-row", n_clicks=0,
+                                **{"aria-pressed": "false"}, style={"--w": f"{100 * n / top.iloc[0]:.1f}%"}, children=[
+            html.Span(f"{i:02d}", className="rank-i mono"), html.Span(name, className="rank-name"),
+            html.Span(f"{n:,}", className="rank-val mono"), html.Span(className="rank-bar")]))
+    return html.Div(className="ranking", role="group", **{"aria-label": "Select a crime type"}, children=rows)
+
+
+def anatomy_stats(df, selected=None):
+    f = data.facts()
+    s = data.summary_stats(df)
+    share = 100 * len(df) / f["records"]
+    label = selected.title() if selected else "All records"
+    return [
+        html.P(label, className="sel-label"),
+        html.Div(className="stat-row", children=[
+            stat(f"{s['records']:,}", "records", f"{share:.1f}% of all" if selected else f"{f['days']} days"),
+            stat(f"{s['arrest_pct']:.1f}%", "arrest recorded", f"all records {f['arrest_pct']:.1f}%"),
+            stat(f"{s['domestic_pct']:.1f}%", "flagged domestic", f"all records {f['domestic_pct']:.1f}%"),
+            stat(f"{df['HOUR'].value_counts().idxmax():02d}:00", "busiest hour", "midnight includes default times"
+                 if df["HOUR"].value_counts().idxmax() == 0 else None),
+        ]),
+    ]
+
+
+def anatomy_figures(df, selected=None):
+    full = data.crimes()
+    return {
+        "clock": fx.hour_clock(df, compare=full if selected else None),
+        "week": fx.week_heatmap(df),
+        "month": fx.month_line(df),
+        "locations": fx.ranked_bars(df["LOCATION DESCRIPTION"].value_counts().head(8), label_width=250),
+        "wards": fx.lollipop(df.loc[df.WARD > 0, "WARD"].value_counts().head(8), "Ward", color="#FFB547"),
+        "beats": fx.lollipop(df["BEAT"].value_counts().head(8), "Beat", color="#6495ED"),
+    }
+
+
+def anatomy():
+    df = data.crimes()
+    figs = anatomy_figures(df)
+    f = data.facts()
+    t = data.time_facts()
+    return chapter(2, "anatomy", "THE RECORD", "Anatomy of crime",
+                   f"{f['types']} offence types, but theft and battery alone make up {t['top_two_share']:.0f}% of "
+                   "records. Select a type to redraw every chart in this chapter.", [
+        html.Div(className="anatomy-grid", children=[
+            html.Aside(className="anatomy-rail", children=[
+                html.P("PRIMARY TYPE · RECORDS", className="kicker mono"), crime_ranking(),
+                note(f"Top {TOP_TYPES} of {f['types']} types shown."),
+            ]),
+            html.Div(className="anatomy-main", children=[
+                html.Div(id="anatomy-stats", className="anatomy-stats", children=anatomy_stats(df)),
+                html.Div(className="grid-2-1", children=[
+                    panel("Around the clock", graph("a-clock", figs["clock"]), kicker="HOUR OF OCCURRENCE",
+                          explain=f"Share of records by hour. Midnight is high partly because {f['midnight_exact']:,} "
+                                  "records carry exactly 00:00, a common default when the real time is unknown. "
+                                  "With a type selected, the outline shows all records for comparison."),
+                    panel("The weekly shape", graph("a-week", figs["week"]), kicker="DAY × HOUR",
+                          explain="Each cell counts records for one weekday and hour across the year. "
+                                  "Brighter cells hold more records."),
+                ]),
+                panel("Month by month", graph("a-month", figs["month"]), kicker="RECORDS PER COMPLETE DAY",
+                      explain="Monthly totals divided by the number of complete days in that month, so the partial "
+                              "first and last months stay comparable. Hollow markers are partial months."),
+                html.Div(className="grid-3", children=[
+                    panel("Where it is recorded", graph("a-locations", figs["locations"]), kicker="LOCATION DESCRIPTION",
+                          explain="The location category written on the report. Missing values are shown as UNKNOWN."),
+                    panel("Wards", graph("a-wards", figs["wards"]), kicker="TOP 8 BY RECORDS",
+                          explain="Wards are the city's 50 council districts. Higher counts can reflect population, "
+                                  f"commercial activity and visitors, not only risk. {f['ward_zero']} records have "
+                                  "ward 0 in the source and are excluded."),
+                    panel("Police beats", graph("a-beats", figs["beats"]), kicker="TOP 8 BY RECORDS",
+                          explain=f"Beats are the smallest patrol areas ({f['beats']} in this data)."),
+                ]),
+            ]),
+        ]),
+    ])
+
+
+# ---------- 03 ----------
+
+def geo_steps():
+    s = data.spatial_summary()
+    km = data.cluster_tables()["kmeans_summary"].set_index("cluster")
+    cells = len(data.density_grid())
+    lon_km = 111.32 * np.cos(np.radians(fx.CENTER["lat"]))
+    return [
+        ("density", "Every record, placed",
+         f"{s['records']:,} records fall into {cells:,} cells of 400 m. Size and brightness grow with the records "
+         "inside each cell. The Loop and the West and South Sides stand out; O'Hare sits apart at the north-west edge."),
+        ("grid", "Metres, not degrees",
+         f"At Chicago's latitude a degree of longitude spans about {lon_km:.0f} km but a degree of latitude about 111 km. "
+         "Both algorithms therefore work on UTM zone 16N coordinates (EPSG:32616), where distance is in metres."),
+        ("kmeans", "K-Means draws a line",
+         f"Testing k = 2 to 10, the highest silhouette is k = {s['k']} ({s['kmeans_silhouette']:.3f}). Every record is "
+         f"assigned: a northern region of {km.loc[0, 'records']:,} records and a southern region of {km.loc[1, 'records']:,}."),
+        ("optics", "OPTICS looks for density",
+         f"OPTICS needs pairwise neighbourhoods, so it runs on a reproducible {s['optics_sample']:,}-record sample "
+         f"(seed 42). With {s['optics_min_samples']} neighbours and a {s['optics_eps_m']} m extraction distance it "
+         f"finds {s['optics_clusters']} clusters."),
+        ("noise", "What stays unassigned",
+         f"{s['optics_noise']:,} sampled records ({1 - s['optics_coverage']:.1%}) are noise: too sparse to join a "
+         f"cluster. An independent second sample gives {s['optics_repeat_clusters']} clusters and "
+         f"{s['optics_repeat_coverage']:.1%} coverage, so the exact boundaries move between runs."),
+        ("compare", "Two methods, two scopes",
+         "Drag the divider. K-Means (all records) partitions; OPTICS (sample) keeps only dense cores. On the same "
+         f"sample, OPTICS has a silhouette of {s['optics_clustered_silhouette']:.3f}: its clusters are weakly "
+         "separated by distance."),
+    ]
+
+
+def geo_block(prefix, figs=(None, None)):
+    """Map with mode switch, HUD and split comparison. assets/js/geo.js drives modes and the divider."""
+    modes = [("density", "Density"), ("kmeans", "K-Means"), ("optics", "OPTICS"), ("compare", "Compare")]
+    return html.Div(className="geo-frame", id=f"{prefix}-geo", **{"data-geo": prefix, "data-mode": "density"}, children=[
+        html.Div(className="geo-modes", role="tablist", **{"aria-label": "Map layer"}, children=[
+            html.Button(label, className="mode-btn" + (" is-active" if m == "density" else ""), role="tab",
+                        **{"data-geo-mode": m, "aria-selected": "true" if m == "density" else "false"})
+            for m, label in modes
+        ]),
+        html.Div(className="geo-maps", children=[
+            dcc.Graph(id=f"{prefix}-map-a", className="geo-map geo-map-a", config=MAP_CONFIG, figure=figs[0] or {}),
+            dcc.Graph(id=f"{prefix}-map-b", className="geo-map geo-map-b", config=MAP_CONFIG, figure=figs[1] or {}),
+            html.Div(className="split-handle", tabIndex=0, role="slider", **{
+                "aria-label": "Comparison divider", "aria-valuemin": "5", "aria-valuemax": "95", "aria-valuenow": "50"},
+                children=[html.Span("K-MEANS · ALL RECORDS", className="split-l mono"),
+                          html.Span("OPTICS · 15,000 SAMPLE", className="split-r mono")]),
+            html.Div(className="geo-loading mono", children="LOADING GEOGRAPHY…"),
+        ]),
+        html.Div(className="geo-hud mono", children=[
+            html.Span("CHICAGO · IL", className="hud-a"),
+            html.Span("", className="hud-cam"),
+            html.Span("CELL 400 M · EPSG:32616", className="hud-b"),
+        ]),
+        html.Div(className="geo-legend", **{"aria-live": "polite"}),
+        html.Div(className="geo-inspect", **{"aria-live": "polite"}),
+    ])
+
+
+def comparison_table():
+    t = data.cluster_tables()["spatial_comparison"]
+    s = data.spatial_summary()
+    km, op = t.iloc[0], t.iloc[1]
+    rows = [
+        ("Data scope", f"All {s['records']:,} records", f"Sample of {s['optics_sample']:,}"),
+        ("Clusters", f"{int(km.clusters)}", f"{int(op.clusters)} + noise"),
+        ("Records assigned (sample)", f"{km.coverage:.0%}", f"{op.coverage:.1%}"),
+        ("Largest cluster share", f"{km.largest_assigned_share:.1%}", f"{op.largest_assigned_share:.1%}"),
+        ("Silhouette, own assigned points", f"{km.clustered_silhouette:.3f}", f"{op.clustered_silhouette:.3f}"),
+        ("Silhouette, OPTICS-assigned points", f"{km.silhouette_on_optics_assigned:.3f}",
+         f"{op.silhouette_on_optics_assigned:.3f}"),
+        ("Repeat-sample check", "—", f"{s['optics_repeat_clusters']} clusters · ARI {s['optics_overlap_ari']:.3f}"),
+    ]
+    return html.Table(className="data-table compare-table", children=[
+        html.Caption("Matched 15,000-record sample, from summary.json → spatial_comparison"),
+        html.Thead(html.Tr([html.Th("Indicator"), html.Th("K-Means"), html.Th("OPTICS")])),
+        html.Tbody([html.Tr([html.Th(a, scope="row"), html.Td(b, className="mono"), html.Td(c, className="mono")])
+                    for a, b, c in rows]),
+    ])
+
+
+def limitations():
+    return html.Ul(className="limits", children=[
+        html.Li("K-Means uses every cleaned record; OPTICS uses a reproducible 15,000-record sample. The maps do not share a data scope."),
+        html.Li("OPTICS clusters are exploratory density structures. Their boundaries shift on a repeat sample."),
+        html.Li("A negative silhouette means points are, on average, closer to another cluster than to their own."),
+        html.Li("Neither map is a crime-risk map. Counts are not adjusted for population, footfall or reporting."),
+    ])
+
+
+def geography():
+    s = data.spatial_summary()
+    op = data.cluster_tables()["optics_summary"]
+    big = op[op.cluster != -1].sort_values("records").iloc[-1]
+    return chapter(3, "geography", "SPATIAL CLUSTERING", "The hidden geography",
+                   "Two clustering methods read the same city differently. Scroll to move through the analysis, "
+                   "or use the layer switch at any time.", [
+        lazy("ch03"),
+        html.Div(className="geo-stage", **{"data-lazy": "ch03"}, children=[
+            html.Div(className="geo-steps", children=[
+                html.Article(className="geo-step", **{"data-step": m}, children=[
+                    html.Span(f"STAGE {i}/6", className="mono step-tag"), html.H3(t), html.P(p)])
+                for i, (m, t, p) in enumerate(geo_steps(), 1)
+            ]),
+            html.Div(className="geo-sticky", children=geo_block("st")),
+        ]),
+        html.Div(className="geo-after", children=[
+            html.Div(className="grid-2-1", children=[
+                panel("Comparing the methods", [comparison_table(), limitations()], kicker="VERIFIED NOTEBOOK EXPORT",
+                      explain="Silhouette ranges from −1 to 1 and measures how much closer each point is to its own "
+                              "cluster than to the next one. Coverage is the share of sampled records assigned to a "
+                              "cluster. ARI (adjusted Rand index) compares two partitions: 1 is identical, 0 is chance.",
+                      expand=False),
+                html.Div(className="stack", children=[
+                    panel("Choosing k", graph("g-kselect"), kicker="K-MEANS · SILHOUETTE BY K",
+                          explain="Silhouette is computed on a fixed 4,000-record evaluation sample for each k. "
+                                  "k = 2 scores highest; larger k values split the city further but separate it less cleanly."),
+                    panel("OPTICS cluster sizes", graph("g-osizes"), kicker=f"{s['optics_clusters']} CLUSTERS + NOISE",
+                          explain=f"Sampled records per OPTICS cluster, with noise shown separately. The largest "
+                                  f"assigned cluster, C{int(big.cluster)}, holds {int(big.records):,} records with a "
+                                  f"mean distance to its centre of {big.mean_radius_m / 1000:.1f} km."),
+                ]),
+            ]),
+        ]),
+    ])
+
+
+# ---------- 04 ----------
+
+def apriori_block(prefix):
+    s = data.spatial_summary()
+    return html.Div(className="board", id=f"{prefix}-board", children=[
+        html.Div(className="board-controls", children=[
+            html.Div(className="ctrl", children=[html.Label("Minimum support", htmlFor=f"{prefix}-sup"),
+                dcc.Slider(id=f"{prefix}-sup", min=1, max=10, step=0.5, value=1, marks={1: "1%", 5: "5%", 10: "10%"},
+                           tooltip={"placement": "bottom", "template": "{value}%"})]),
+            html.Div(className="ctrl", children=[html.Label("Minimum confidence", htmlFor=f"{prefix}-conf"),
+                dcc.Slider(id=f"{prefix}-conf", min=25, max=95, step=5, value=25, marks={25: "25%", 60: "60%", 95: "95%"},
+                           tooltip={"placement": "bottom", "template": "{value}%"})]),
+            html.Div(className="ctrl", children=[html.Label("Minimum lift", htmlFor=f"{prefix}-lift"),
+                dcc.Slider(id=f"{prefix}-lift", min=1.25, max=9.5, step=0.25, value=2, marks={1.25: "1.25", 3: "3", 6: "6", 9.5: "9.5"},
+                           tooltip={"placement": "bottom"})]),
+            html.Div(className="ctrl ctrl--row", children=[
+                html.Label("Search association rules", htmlFor=f"{prefix}-search", className="sr-only"),
+                dcc.Input(id=f"{prefix}-search", type="search", placeholder="Search items, e.g. street",
+                          debounce=0.3, className="search"),
+                dcc.Checklist(id=f"{prefix}-persist", options=[{"label": "Persisted only", "value": "p"}],
+                              value=[], className="toggle"),
+            ]),
+            html.P(id=f"{prefix}-count", className="mono board-count", **{"aria-live": "polite"}),
+        ]),
+        html.Div(className="board-canvas", children=[
+            cyto.Cytoscape(id=f"{prefix}-net", elements=[], stylesheet=STYLESHEET, minZoom=0.35, maxZoom=2.5,
+                           layout={"name": "preset", "fit": True, "padding": 28, "animate": True, "animationDuration": 350},
+                           style={"width": "100%", "height": "100%"}, boxSelectionEnabled=False,
+                           responsive=True),
+            html.Div(className="board-legend mono", children=[
+                html.Span([html.I(className="lg-item"), "item"]), html.Span([html.I(className="lg-rule"), "rule (size = support)"]),
+                html.Span([html.I(className="lg-ante"), "antecedent"]), html.Span([html.I(className="lg-cons"), "→ consequent"]),
+                html.Span([html.I(className="lg-lapsed"), "did not persist"]),
+            ]),
+        ]),
+        html.Aside(className="board-inspect", children=[
+            html.Div(id=f"{prefix}-inspect", className="case-card"),
+            html.Div(className="top-rules", children=[html.P("STRONGEST RULES BY LIFT", className="kicker mono"),
+                                                       html.Ol(id=f"{prefix}-top")]),
+        ]),
+        html.Details(className="table-alt", children=[
+            html.Summary("Table view of the filtered rules"),
+            html.Div(id=f"{prefix}-table", className="table-scroll"),
+        ]),
+        dcc.Store(id=f"{prefix}-focus"),
+        html.P([f"Discovery: {s['discovery_records']:,} records before {s['cutoff']}. "
+                f"Later check: {s['later_records']:,} records from {s['cutoff']}. "
+                "A rule persisted if it kept support ≥ 1%, confidence ≥ 25% and lift ≥ 1.25 in the later period."],
+               className="note board-note"),
+    ])
+
+
+def method_track():
+    s = data.spatial_summary()
+    cards = [
+        (f"{s['discovery_records']:,}", "records before the cutoff become transactions of six items each."),
+        (f"{s['frequent_items']}", "single items appear in at least 1% of those records."),
+        (f"{s['itemsets']:,}", "frequent itemsets of one to three items survive Apriori's pruning."),
+        (f"{s['rules']}", "rules keep confidence ≥ 25% and lift ≥ 1.25, start from a type or location, and add "
+                          "at least 3 points of confidence when they use two items."),
+        (f"{s['later_records']:,}", f"later records, from {s['cutoff']}, are used only for the check."),
+        (f"{s['persistent_rules']}", "rules meet all three thresholds again on those later records."),
+    ]
+    return html.Div(className="htrack-wrap", **{"data-htrack": ""}, children=html.Div(className="htrack", children=[
+        html.Div(className="hcard", children=[html.Span(f"STEP {i}", className="mono step-tag"),
+                                              html.Div(n, className="hc-n"), html.P(t)])
+        for i, (n, t) in enumerate(cards, 1)
+    ]))
+
+
+def evidence():
+    s = data.spatial_summary()
+    return chapter(4, "evidence", "FREQUENT PATTERNS", "Connecting the evidence",
+                   f"Apriori treats each record as a set of six facts: type, location, time of day, weekday or weekend, "
+                   f"arrest and domestic flag. {s['rules']} rules passed the thresholds; {s['persistent_rules']} held again "
+                   "on later records.", [
+        method_track(),
+        lazy("ch04"),
+        html.Div(**{"data-lazy": "ch04"}, children=[scope("Precomputed by notebook 02. Filters elsewhere do not retrain Apriori."),
+                                                    apriori_block("st")]),
+    ])
+
+
+# ---------- 05 ----------
+
+def forecast_pending():
+    return pending(
+        "Prophet forecast of daily record counts",
+        "Russine POUELMO NGONDIA",
+        "The forecast, its uncertainty interval and its evaluation are being produced in the team's forecasting "
+        "notebook. Nothing on this page is a prediction.",
+        "results/forecasting/forecast.csv (ds, yhat, yhat_lower, yhat_upper) + metrics.json",
+    )
+
+
+def time_chapter():
+    t = data.time_facts()
+    fc = data.forecast()
+    (hi_m, hi_v), (lo_m, lo_v) = t["top_month"], t["low_month"]
+    (b_day, b_n), (q_day, q_n) = t["busiest"], t["quietest"]
+    return chapter(5, "time", "TEMPORAL PATTERNS", "Beyond the present",
+                   f"The record, day by day. {hi_m:%B} runs {100 * (hi_v / lo_v - 1):.0f}% above {lo_m:%B}; "
+                   f"{t['busiest_days'][0]}s and {t['busiest_days'][1]}s are the busiest days of the week.", [
+        lazy("ch05"),
+        html.Div(className="time-grid", **{"data-lazy": "ch05"}, children=[
+            html.Div(className="time-main", children=[
+                panel("A year of records", graph("t-line", cls="draw-line"), kicker="HISTORICAL · OBSERVED",
+                      explain="Light line: records per day. Amber: centred 7-day average. Red rings mark the two "
+                              "partial days at the edges of the export. The shaded zone to the right is where the "
+                              "forecast will appear once delivered."),
+                panel("The year as a calendar", graph("t-cal"), kicker="ONE CELL PER DAY",
+                      explain="Rows are weekdays, columns are weeks. Brighter cells hold more records. Partial edge days are blank."),
+            ]),
+            html.Aside(className="time-side", children=[
+                stat(f"{b_n}", "busiest complete day", f"{b_day:%A %d %B %Y}", count=b_n),
+                stat(f"{q_n}", "quietest complete day", f"{q_day:%A %d %B %Y}", count=q_n),
+                stat(f"{hi_v:.0f}", f"records / day, {hi_m:%B}", "highest monthly rate", count=round(hi_v)),
+                stat(f"{lo_v:.0f}", f"records / day, {lo_m:%B}", "lowest monthly rate", count=round(lo_v)),
+                html.Div(id="t-forecast", children=forecast_pending() if fc is None else None),
+            ]),
+        ]),
+    ])
+
+
+# ---------- 06 ----------
+
+def weather_chapter():
+    w = data.weather_results()
+    if w is None:
+        body = [pending("Weather and crime", "Dinh Chi NGUYEN", "The weather table could not be loaded.",
+                        "data/chicago_weather.csv")]
+    else:
+        ind = w["indicators"]
+        wet = ind["by_precipitation"]
+        snow = w["by_snow"]
+        temp = ind["by_temperature"]
+        body = [
+            lazy("ch06"),
+            html.Canvas(id="atmo", className="atmo", **{"aria-hidden": "true"}),
+            html.Div(className="weather-grid", **{"data-lazy": "ch06"}, children=[
+                html.Div(className="weather-stats", children=[
+                    stat(f"r = {ind['correlation']:.2f}", "daily records vs mean temperature",
+                         f"{w['r_complete_days']:.2f} without the two partial days", cls="stat--big",
+                         ),
+                    stat(f"+{ind['crimes_per_degree']:.1f}", "records per day for each extra °C", "slope of the trend line"),
+                    html.Div(className="atmo-cards", children=[
+                        html.Button(className="atmo-card", **{"data-atmo": "warm"}, children=[
+                            html.Span("ABOVE 20 °C", className="mono"),
+                            html.Strong(f"{temp.loc['Above 20°C', 'mean']:.0f}"),
+                            html.Span(f"per day · {int(temp.loc['Above 20°C', 'count'])} days")]),
+                        html.Button(className="atmo-card", **{"data-atmo": "cold"}, children=[
+                            html.Span("BELOW 0 °C", className="mono"),
+                            html.Strong(f"{temp.loc['Below 0°C', 'mean']:.0f}"),
+                            html.Span(f"per day · {int(temp.loc['Below 0°C', 'count'])} days")]),
+                        html.Button(className="atmo-card", **{"data-atmo": "rain"}, children=[
+                            html.Span("WET ≥ 1 MM", className="mono"),
+                            html.Strong(f"{wet.loc['Wet day (≥ 1 mm)', 'mean']:.0f}"),
+                            html.Span(f"vs {wet.loc['Dry day', 'mean']:.0f} dry · {int(wet.loc['Wet day (≥ 1 mm)', 'count'])} days")]),
+                        html.Button(className="atmo-card", **{"data-atmo": "snow"}, children=[
+                            html.Span("SNOW ≥ 1 CM", className="mono"),
+                            html.Strong(f"{snow.loc['Snow ≥ 1 cm', 'mean']:.0f}"),
+                            html.Span(f"vs {snow.loc['No snow', 'mean']:.0f} · {int(snow.loc['Snow ≥ 1 cm', 'count'])} days")]),
+                    ]),
+                    note("Warm days are also summer days: longer evenings, school holidays, more people outside. "
+                         "Temperature and season move together, so this is correlation, not causation. "
+                         "Rain barely moves the daily count; the 17 snow days are few and all in winter."),
+                ]),
+                html.Div(className="weather-charts", children=[
+                    panel("Records and temperature through the year", graph("w-line"), kicker="7-DAY AVERAGES",
+                          explain="Top: records per day. Bottom: daily mean temperature at 41.88° N, 87.63° W "
+                                  "(Open-Meteo archive). Two panels with one shared date axis, as in Chi's original design."),
+                    html.Div(className="grid-2", children=[
+                        panel("One dot per day", graph("w-scatter"), kicker="TEMPERATURE × RECORDS",
+                              explain="Pearson r measures how closely the two move together (−1 to 1). The dashed line "
+                                      "is the least-squares trend; its slope is the records-per-degree figure."),
+                        panel("Which types follow the heat", graph("w-sens"), kicker="r BY CRIME TYPE",
+                              explain="Correlation between each type's daily count and daily mean temperature, for the "
+                                      "ten most common types."),
+                    ]),
+                    panel("Average day by temperature band", graph("w-groups"), kicker="RECORDS PER DAY",
+                          explain="Days grouped by mean temperature. Each bar is the average daily count for its group; "
+                                  "hover for the number of days."),
+                ]),
+            ]),
+            note("Analysis and functions by Dinh Chi NGUYEN (feature/chi-dashboard), recomputed here on the team's "
+                 "frozen crime file. Snowfall comparison added with the same daily table. Weather: Open-Meteo "
+                 "historical archive, CC BY 4.0.", cls="credit-note"),
+        ]
+    return chapter(6, "weather", "EXTERNAL DATASET", "Atmospheric intelligence",
+                   "Daily Chicago weather joined to daily record counts. Temperature tracks the record closely; "
+                   "rain does not.", body)
+
+
+# ---------- 07 ----------
+
+def finale():
+    f = data.facts()
+    s = data.spatial_summary()
+    w = data.weather_results()
+    t = data.time_facts()
+    name, n, share = t["top_type"]
+    findings = [
+        ("02", f"{n:,}", f"{name.lower()} records, the most common type at {share:.1f}% of all records"),
+        ("02", f"{f['arrest_pct']:.1f}%", f"of records note an arrest; for narcotics it is {t['narcotics_arrest_pct']:.0f}%"),
+        ("03", f"{s['kmeans_silhouette']:.3f}", "K-Means silhouette for a two-region north/south split"),
+        ("03", f"{s['optics_coverage']:.1%}", f"of the OPTICS sample assigned to {s['optics_clusters']} dense clusters"),
+        ("04", f"{s['top_lift']:.1f}×", "lift of the strongest rule: arrest on the street → narcotics"),
+        ("06", f"{w['indicators']['correlation']:.2f}" if w else "—", "correlation between daily records and temperature"),
+    ]
+    return html.Section(id="ch07", className="chapter chapter--finale", **{"data-chapter": "07", "aria-labelledby": "ch07-title"},
+                        children=[
+        html.Header(className="chapter-head", children=[
+            html.Div("07", className="chapter-num", **{"aria-hidden": "true"}),
+            html.P([html.Span("CHAPTER 07", className="mono"), " / CASE SUMMARY"], className="kicker"),
+            html.H2("The intelligence centre", className="chapter-title", id="ch07-title"),
+            html.P("Every result in this story, with filters, maps and exports, on one screen.", className="lede"),
+        ]),
+        html.Div(className="finale-grid", children=[
+            html.Ol(className="findings", children=[
+                html.Li(html.A(href=f"#ch{c}", **{"data-nav": f"ch{c}"}, children=[
+                    html.Span(v, className="f-v mono"), html.Span(t, className="f-t")])) for c, v, t in findings
+            ]),
+            html.Div(className="finale-cta", children=[
+                dcc.Link(className="cta-block", href="/explorer", children=[
+                    html.Span("OPEN", className="mono"), html.Strong("Intelligence Centre"),
+                    html.Span("Explorer Mode · press E", className="mono dim")]),
+                html.Table(className="data-table status-table", children=[
+                    html.Caption("Analysis status"),
+                    html.Tbody([html.Tr([html.Td(name), html.Td(owner, className="dim"), html.Td(status_chip(level))])
+                                for name, owner, level, _ in data.STATUS]),
+                ]),
+            ]),
+        ]),
+    ])
+
+
+def footer():
+    f = data.facts()
+    return html.Footer(className="site-foot", children=[
+        html.Div(className="foot-grid", children=[
+            html.Div([html.P("CHICAGO / AFTER DARK", className="foot-mark"),
+                      html.P("Programming for Data Science · ESILV · final project", className="dim")]),
+            html.Div([html.P("TEAM", className="kicker mono"),
+                      html.Ul([html.Li([html.Strong(n), html.Span(r, className="dim")]) for n, r in data.TEAM])]),
+            html.Div([html.P("DATA", className="kicker mono"),
+                      html.P(["Crimes — One year prior to present, ",
+                              html.A("City of Chicago Data Portal", href=data.SOURCE_URL, target="_blank", rel="noopener"),
+                              f". Frozen copy, {f['start']:%d %b %Y} – {f['end']:%d %b %Y}."]),
+                      html.P(["Weather: ", html.A("Open-Meteo", href="https://open-meteo.com/", target="_blank", rel="noopener"),
+                              " historical archive (CC BY 4.0). Boundaries: City of Chicago."], className="dim")]),
+        ]),
+        html.P("Dashboard design and development: Mahij Gosai. Each analysis is credited to its author above.",
+               className="foot-credit dim"),
+    ])
+
+
+def layout():
+    return html.Div(className="story", id="story", children=[
+        hero(), brief(), anatomy(), geography(), evidence(), time_chapter(), weather_chapter(), finale(), footer(),
+    ])
