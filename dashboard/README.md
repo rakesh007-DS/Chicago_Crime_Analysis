@@ -1,6 +1,6 @@
 # CHICAGO / AFTER DARK
 
-![CHICAGO AFTER DARK — Pixel detective edition](media/screenshots/01-landing-page.webp)
+![CHICAGO AFTER DARK — Pixel detective edition](media/screenshots/pixel-01-landing-page.webp)
 
 **One city. One year. A story hidden in the data.**
 
@@ -16,18 +16,18 @@ Everything for the dashboard lives in this folder. It reads the shared `data/`, 
 
 | | |
 |---|---|
-| ![Landing page](media/screenshots/01-landing-page.webp) | ![Anatomy of crime](media/screenshots/02-anatomy-of-crime.webp) |
+| ![Landing page](media/screenshots/pixel-01-landing-page.webp) | ![Anatomy of crime](media/screenshots/pixel-02-anatomy-of-crime.webp) |
 | **01 The city speaks.** Illustrated Chicago skyline and the four data detectives. | **02 Anatomy of crime.** Selecting a type redraws every chart in the chapter. |
-| ![Hidden geography](media/screenshots/03-hidden-geography.webp) | ![K-Means and OPTICS](media/screenshots/04-kmeans-optics-comparison.webp) |
+| ![Hidden geography](media/screenshots/pixel-03-hidden-geography.webp) | ![K-Means and OPTICS](media/screenshots/pixel-04-kmeans-optics-comparison.webp) |
 | **03 The hidden geography.** Six scroll stages on one pinned map. | **K-Means and OPTICS** behind a draggable divider, with synchronised cameras. |
-| ![Evidence board](media/screenshots/05-evidence-board.webp) | ![Timeline](media/screenshots/06-timeline-and-forecast-status.webp) |
+| ![Evidence board](media/screenshots/pixel-05-evidence-board.webp) | ![Timeline](media/screenshots/pixel-06-timeline-and-forecast-status.webp) |
 | **04 Connecting the evidence.** Apriori rules as a directed evidence board. | **05 Beyond the present.** The observed year; the forecast is marked as not yet delivered. |
-| ![Weather](media/screenshots/07-atmospheric-intelligence.webp) | ![Explorer](media/screenshots/08-explorer-records.webp) |
+| ![Weather](media/screenshots/pixel-07-atmospheric-intelligence.webp) | ![Explorer](media/screenshots/pixel-08-explorer-records.webp) |
 | **06 Atmospheric intelligence.** Chi's weather results on complete days. | **07 The intelligence centre.** Explorer Mode. |
-| ![Filtered explorer](media/screenshots/09-explorer-filtered.webp) | ![Explorer clusters](media/screenshots/10-explorer-clusters.webp) |
+| ![Filtered explorer](media/screenshots/pixel-09-explorer-filtered.webp) | ![Explorer clusters](media/screenshots/pixel-10-explorer-clusters.webp) |
 | Filters and presets, with a ward choropleth. | Cluster inspector with fixed-scope labels. |
 
-<p align="center"><img src="media/screenshots/11-mobile-experience.webp" alt="Mobile layout" width="300"></p>
+<p align="center"><img src="media/screenshots/pixel-11-mobile-experience.webp" alt="Mobile layout" width="300"></p>
 
 ## Features
 

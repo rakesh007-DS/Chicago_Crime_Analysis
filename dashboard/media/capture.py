@@ -31,7 +31,7 @@ async def browser(p):
 
 
 def save(png, name):
-    out = SHOTS / f"{name}.webp"
+    out = SHOTS / f"pixel-{name}.webp"
     Image.open(png).convert("RGB").save(out, "WEBP", quality=84, method=6)
     print(f"{out.relative_to(MEDIA.parent.parent)}  {out.stat().st_size // 1024} KB")
 
