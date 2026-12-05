@@ -1,4 +1,4 @@
--r ../requirements.txt
+-r ../../requirements.txt
 dash>=4.0
 plotly>=6.0
 dash-cytoscape>=1.0

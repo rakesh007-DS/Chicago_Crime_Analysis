@@ -1,7 +1,7 @@
 """Small layout builders shared by Story and Explorer modes."""
 from dash import dcc, html
 
-from dashboard.theme import GRAPH_CONFIG
+from dashboard.website.theme import GRAPH_CONFIG
 
 
 # Fictional illustrated avatars: (id, sprite file, number, role, team member, native width, native height).

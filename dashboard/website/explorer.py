@@ -2,10 +2,10 @@
 import pandas as pd
 from dash import dcc, html
 
-from dashboard import data, figures as fx
-from dashboard.components import graph, icon, img, note, panel, pending, scope, stat, status_chip
-from dashboard.story import apriori_block, comparison_table, forecast_pending, geo_block, limitations
-from dashboard.theme import MAP_CONFIG
+from dashboard.website import data, figures as fx
+from dashboard.website.components import graph, icon, img, note, panel, pending, scope, stat, status_chip
+from dashboard.website.story import apriori_block, comparison_table, forecast_pending, geo_block, limitations
+from dashboard.website.theme import MAP_CONFIG
 
 PANELS = [("records", "Records"), ("clusters", "Clusters"), ("rules", "Associations"),
           ("forecast", "Forecast"), ("weather", "Weather"), ("status", "Sources & status")]

@@ -11,7 +11,7 @@ import pandas as pd
 
 TYPE_COL = "PRIMARY DESCRIPTION"
 TEMP_LABELS = ["Below 0°C", "0 to 10°C", "10 to 20°C", "Above 20°C"]
-WEATHER_PATH = Path(__file__).resolve().parents[1] / "data" / "chicago_weather.csv"
+WEATHER_PATH = Path(__file__).resolve().parents[2] / "data" / "chicago_weather.csv"
 
 
 # Role: read the daily weather saved by Chi's notebook

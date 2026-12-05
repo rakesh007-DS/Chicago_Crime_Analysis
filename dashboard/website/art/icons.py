@@ -1,6 +1,6 @@
 """Pixel-art interface icons and the favicon, drawn on a 16 × 16 grid and written as crisp SVG.
 
-    python -m dashboard.art.icons
+    python -m dashboard.website.art.icons
 """
 import sys
 from pathlib import Path
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     mark = magnifier()
     (OUT.parent / "favicon.svg").write_text(to_svg(mark))
     to_image(mark, 4).save(FAVICON / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
-    if len(sys.argv) > 1:  # optional preview sheet: python -m dashboard.art.icons preview.png
+    if len(sys.argv) > 1:  # optional preview sheet: python -m dashboard.website.art.icons preview.png
         sheet = Image.new("RGBA", (len(ICONS) * 72, 72), (247, 229, 188, 255))
         for i, draw in enumerate(ICONS.values()):
             sheet.alpha_composite(to_image(draw(), 4), (i * 72 + 4, 4))

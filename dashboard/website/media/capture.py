@@ -1,7 +1,7 @@
 """Capture README screenshots and the demo video from a running dashboard.
 
-    python -m dashboard.app                     # in one terminal
-    python dashboard/media/capture.py [screens|video|all]
+    python -m dashboard.website.app                     # in one terminal
+    python dashboard/website/media/capture.py [screens|video|all]
 
 Needs Playwright (`pip install playwright`) and Microsoft Edge or Chromium; ffmpeg for the MP4.
 """
@@ -18,7 +18,7 @@ from playwright.async_api import async_playwright
 URL = "http://127.0.0.1:8050"
 MEDIA = Path(__file__).resolve().parent
 SHOTS = MEDIA / "screenshots"
-DEMO = MEDIA / "demo" / "chicago-after-dark.mp4"
+DEMO = MEDIA / "demo" / "pixel-chicago-after-dark.mp4"
 DESKTOP = {"width": 1920, "height": 1080}
 SKIP_INTRO = "sessionStorage.setItem('cad-intro', '1')"
 
@@ -33,7 +33,7 @@ async def browser(p):
 def save(png, name):
     out = SHOTS / f"pixel-{name}.webp"
     Image.open(png).convert("RGB").save(out, "WEBP", quality=84, method=6)
-    print(f"{out.relative_to(MEDIA.parent.parent)}  {out.stat().st_size // 1024} KB")
+    print(f"{out.relative_to(MEDIA.parent.parent.parent)}  {out.stat().st_size // 1024} KB")
 
 
 async def shot(page, name, tmp):
@@ -207,7 +207,7 @@ async def video():
                         "-vf", "fps=30,format=yuv420p",
                         "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-movflags", "+faststart", "-an",
                         str(DEMO)], check=True)
-    print(f"{DEMO.relative_to(MEDIA.parent.parent)}  {DEMO.stat().st_size // 1024} KB")
+    print(f"{DEMO.relative_to(MEDIA.parent.parent.parent)}  {DEMO.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 from pyproj import Transformer
 
-from dashboard import weather as chi
+from dashboard.website import weather as chi
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = ROOT / "data" / "chicago_crimes.csv"
 SPATIAL = ROOT / "results" / "spatial_patterns"
 FORECAST = ROOT / "results" / "forecasting"

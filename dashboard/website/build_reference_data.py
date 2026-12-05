@@ -1,8 +1,8 @@
 """Download the boundary layers used by the dashboard maps. Run once; the outputs are committed.
 
-    python -m dashboard.build_reference_data
+    python -m dashboard.website.build_reference_data
 
-- dashboard/assets/geo/*.geojson: official City of Chicago boundaries, simplified for the browser.
+- dashboard/website/assets/geo/*.geojson: official City of Chicago boundaries, simplified for the browser.
 
 The weather table is not built here: the dashboard reads data/chicago_weather.csv from Chi's notebook 03.
 """
@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
-GEO_DIR = ROOT / "dashboard" / "assets" / "geo"
+ROOT = Path(__file__).resolve().parents[2]
+GEO_DIR = Path(__file__).resolve().parent / "assets" / "geo"
 SOURCES = {
     # Chicago Data Portal: "Boundaries - City" and "Boundaries - Wards (2023-)"
     "chicago-boundary": ("https://data.cityofchicago.org/resource/qqq8-j68g.geojson", 0.00025),
