@@ -1,6 +1,6 @@
 # CHICAGO / AFTER DARK
 
-![CHICAGO / AFTER DARK](media/banner.svg)
+![CHICAGO AFTER DARK — Pixel detective edition](media/screenshots/01-landing-page.webp)
 
 **One city. One year. A story hidden in the data.**
 
@@ -10,16 +10,14 @@ Everything for the dashboard lives in this folder. It reads the shared `data/`, 
 
 ## Demo
 
-[![Watch the 59-second demo](media/screenshots/04-kmeans-optics-comparison.webp)](media/demo/chicago-after-dark.mp4)
-
-[Watch the demo (MP4, 59 s)](media/demo/chicago-after-dark.mp4). It was recorded from the running dashboard in Microsoft Edge with `media/capture.py`.
+[Watch the earlier demo (MP4, 59 s)](media/demo/chicago-after-dark.mp4). This recording shows the previous visual design; the screenshot gallery below shows the current pixel-art edition.
 
 ## Gallery
 
 | | |
 |---|---|
 | ![Landing page](media/screenshots/01-landing-page.webp) | ![Anatomy of crime](media/screenshots/02-anatomy-of-crime.webp) |
-| **01 The city speaks.** Official city outline, 400 m cells and a live coordinate readout. | **02 Anatomy of crime.** Selecting a type redraws every chart in the chapter. |
+| **01 The city speaks.** Illustrated Chicago skyline and the four data detectives. | **02 Anatomy of crime.** Selecting a type redraws every chart in the chapter. |
 | ![Hidden geography](media/screenshots/03-hidden-geography.webp) | ![K-Means and OPTICS](media/screenshots/04-kmeans-optics-comparison.webp) |
 | **03 The hidden geography.** Six scroll stages on one pinned map. | **K-Means and OPTICS** behind a draggable divider, with synchronised cameras. |
 | ![Evidence board](media/screenshots/05-evidence-board.webp) | ![Timeline](media/screenshots/06-timeline-and-forecast-status.webp) |
@@ -66,7 +64,7 @@ Everything for the dashboard lives in this folder. It reads the shared `data/`, 
 
 ## Stack
 
-Python 3.12, pandas, NumPy, pyproj, Dash 4, Plotly (MapLibre maps), Dash Cytoscape, GSAP 3 with ScrollTrigger (standard licence, served locally), and the Space Grotesk, Inter and IBM Plex Mono fonts (SIL Open Font License, files and licences in `assets/fonts/`).
+Python 3.12, pandas, NumPy, pyproj, Dash 4, Plotly (MapLibre maps), Dash Cytoscape, GSAP 3 with ScrollTrigger (standard licence, served locally), and the Pixelify Sans, Press Start 2P, Barlow Condensed and Inter fonts (SIL Open Font License, files and licences in `assets/fonts/`).
 
 ## Structure
 
