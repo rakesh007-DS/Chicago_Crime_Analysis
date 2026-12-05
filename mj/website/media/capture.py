@@ -1,7 +1,7 @@
 """Capture README screenshots and the demo video from a running dashboard.
 
-    python -m dashboard.website.app                     # in one terminal
-    python dashboard/website/media/capture.py [screens|video|all]
+    python -m mj.website.app                     # in one terminal
+    python mj/website/media/capture.py [screens|video|all]
 
 Needs Playwright (`pip install playwright`) and Microsoft Edge or Chromium; ffmpeg for the MP4.
 """

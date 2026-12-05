@@ -5,9 +5,9 @@ import pandas as pd
 from dash import ALL, Input, Output, State, ctx, dcc, html
 from dash.exceptions import PreventUpdate
 
-from dashboard.website import data, explorer, figures as fx, story
-from dashboard.website.components import stat
-from dashboard.website.network import FIELD_COLORS, build_elements, interpret, split
+from mj.website import data, explorer, figures as fx, story
+from mj.website.components import stat
+from mj.website.network import FIELD_COLORS, build_elements, interpret, split
 
 
 def _story_layout():
@@ -276,7 +276,7 @@ def register(app):
         if daily is None or len(daily) < 3:
             e = fx.empty("Not enough days in this selection")
             return [], e, e, e
-        from dashboard.website.weather import weather_indicators
+        from mj.website.weather import weather_indicators
         ind = weather_indicators(daily)
         kp = [stat(f"r = {ind['correlation']:.2f}", "records vs temperature", f"{len(daily)} days"),
               stat(f"{ind['crimes_per_degree']:+.1f}", "records per day per °C"),

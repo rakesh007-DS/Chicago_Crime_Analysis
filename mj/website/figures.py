@@ -7,8 +7,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from pyproj import Transformer
 
-from dashboard.website import data
-from dashboard.website.theme import (DENSITY_SCALE, FAINT, HEAT_SCALE, INK, KMEANS_TONES, LINE, MONO, MUSTARD, MUTED,
+from mj.website import data
+from mj.website.theme import (DENSITY_SCALE, FAINT, HEAT_SCALE, INK, KMEANS_TONES, LINE, MONO, MUSTARD, MUTED,
                              NAVY, PAPER, RED, TEAL, cluster_color)
 
 CENTER = {"lat": 41.836, "lon": -87.684}

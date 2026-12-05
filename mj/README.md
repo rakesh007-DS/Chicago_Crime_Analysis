@@ -32,7 +32,7 @@ The notebook contains the code, charts, results and observations. The website re
 ## How to use my work
 
 ```text
-dashboard/
+mj/
 ├── notebook/    My executed spatial clustering and Apriori notebook
 ├── website/     Dash application, assets and showcase media
 └── README.md
@@ -45,13 +45,13 @@ Use the `feature/chicago-after-dark` branch to test my work before it is integra
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r dashboard/website/requirements.txt
+pip install -r mj/website/requirements.txt
 python -m jupyter lab
 ```
 
 Open [spatial_and_patterns.ipynb](notebook/spatial_and_patterns.ipynb) and select Run All. If you already have the project environment, just install the requirements and reuse it.
 
-This is a handoff copy of the [shared notebook](../notebooks/02_spatial_and_patterns.ipynb). It reads `data/chicago_crimes.csv` and writes fresh exports to `dashboard/notebook/generated/` (ignored by Git), so the shared results are not overwritten.
+This is a handoff copy of the [shared notebook](../notebooks/02_spatial_and_patterns.ipynb). It reads `data/chicago_crimes.csv` and writes fresh exports to `mj/notebook/generated/` (ignored by Git), so the shared results are not overwritten.
 
 For the final combined notebook, reuse the function definitions and call `run_spatial_and_patterns(crimes, out=...)` with the group's cleaned DataFrame and an agreed output directory. The function returns the results as a dictionary. The existing validated exports are already in [results/spatial_patterns](../results/spatial_patterns/).
 
@@ -60,7 +60,7 @@ For the final combined notebook, reuse the function definitions and call `run_sp
 From the repository root, with the same environment activated:
 
 ```bash
-python -m dashboard.website.app
+python -m mj.website.app
 ```
 
 Open [http://127.0.0.1:8050](http://127.0.0.1:8050). Story Mode is for the presentation, Explorer Mode is for checking individual charts and changing filters.
@@ -68,7 +68,7 @@ Open [http://127.0.0.1:8050](http://127.0.0.1:8050). Story Mode is for the prese
 To launch it from the final notebook, with the repository root on the Python import path:
 
 ```python
-from dashboard.website.app import run_dashboard
+from mj.website.app import run_dashboard
 
 run_dashboard()
 ```

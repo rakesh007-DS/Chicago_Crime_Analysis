@@ -1,8 +1,8 @@
-"""Turn the illustration sources in dashboard/website/art/source/ into crisp pixel-art assets.
+"""Turn the illustration sources in mj/website/art/source/ into crisp pixel-art assets.
 
-    python -m dashboard.website.art.build_art
+    python -m mj.website.art.build_art
 
-The sources are illustrations generated for this project from our own prompts (see dashboard/README.md).
+The sources are illustrations generated for this project from our own prompts (see mj/README.md).
 Each one is resampled onto a real pixel grid, reduced to a limited palette and, for sprites, cut out from its
 flat backdrop. The browser scales them up with image-rendering: pixelated, so every edge stays sharp.
 """

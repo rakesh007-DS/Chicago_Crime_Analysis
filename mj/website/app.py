@@ -1,17 +1,17 @@
 """CHICAGO AFTER DARK — Dash entry point.
 
-Run from the repository root:  python -m dashboard.website.app   → http://127.0.0.1:8050
-From the final notebook's main block:  from dashboard.website.app import run_dashboard; run_dashboard()
+Run from the repository root:  python -m mj.website.app   → http://127.0.0.1:8050
+From the final notebook's main block:  from mj.website.app import run_dashboard; run_dashboard()
 """
 from pathlib import Path
 
 from dash import Dash, dcc, html
 from flask import jsonify
 
-from dashboard.website import theme  # noqa: F401  (registers the Plotly template)
-from dashboard.website import callbacks, data
-from dashboard.website.components import icon
-from dashboard.website.explorer import PANELS
+from mj.website import theme  # noqa: F401  (registers the Plotly template)
+from mj.website import callbacks, data
+from mj.website.components import icon
+from mj.website.explorer import PANELS
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 

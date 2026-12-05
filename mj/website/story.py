@@ -3,11 +3,11 @@ import dash_cytoscape as cyto
 import numpy as np
 from dash import dcc, html
 
-from dashboard.website import data, figures as fx
-from dashboard.website.components import (SQUAD, chapter, chapter_head, detective, graph, icon, img, note, panel, pending,
+from mj.website import data, figures as fx
+from mj.website.components import (SQUAD, chapter, chapter_head, detective, graph, icon, img, note, panel, pending,
                                   scope, sign, stat, status_chip)
-from dashboard.website.network import STYLESHEET
-from dashboard.website.theme import MAP_CONFIG
+from mj.website.network import STYLESHEET
+from mj.website.theme import MAP_CONFIG
 
 TOP_TYPES = 12
 

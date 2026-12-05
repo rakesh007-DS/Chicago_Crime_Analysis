@@ -1,8 +1,8 @@
 """Download the boundary layers used by the dashboard maps. Run once; the outputs are committed.
 
-    python -m dashboard.website.build_reference_data
+    python -m mj.website.build_reference_data
 
-- dashboard/website/assets/geo/*.geojson: official City of Chicago boundaries, simplified for the browser.
+- mj/website/assets/geo/*.geojson: official City of Chicago boundaries, simplified for the browser.
 
 The weather table is not built here: the dashboard reads data/chicago_weather.csv from Chi's notebook 03.
 """

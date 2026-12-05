@@ -7,8 +7,8 @@ import math
 
 import numpy as np
 
-from dashboard.website import data
-from dashboard.website.theme import COND, CREAM, INK, MUSTARD, PAPER, RED
+from mj.website import data
+from mj.website.theme import COND, CREAM, INK, MUSTARD, PAPER, RED
 
 FIELDS = ["Crime", "Time", "Location", "Arrest", "Domestic", "Day"]
 # Paper colour of each evidence card, by transaction field.
