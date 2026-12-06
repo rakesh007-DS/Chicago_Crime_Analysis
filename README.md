@@ -4,6 +4,20 @@ A Programming for Data Science project using recorded Chicago crime events to ex
 
 **Dataset:** [Chicago Data Portal — Crimes, One Year Prior to Present](https://data.cityofchicago.org/api/views/x2n5-8w5q). Frozen snapshot: 26 November 2025 – 25 November 2026; 230,296 raw records, 229,785 after removing missing coordinates. All analyses use the same CSV.
 
+## Website preview
+
+![Chicago After Dark landing page](mj/website/media/screenshots/pixel-01-landing-page.webp)
+
+| Crime statistics | Spatial clustering |
+|---|---|
+| ![Anatomy of crime](mj/website/media/screenshots/pixel-02-anatomy-of-crime.webp) | ![K-Means and OPTICS comparison](mj/website/media/screenshots/pixel-04-kmeans-optics-comparison.webp) |
+| **Apriori association rules** | **Prophet forecasting** |
+| ![Apriori evidence board](mj/website/media/screenshots/pixel-05-evidence-board.webp) | ![Timeline and Prophet forecast](mj/website/media/screenshots/pixel-06-timeline-and-forecast.webp) |
+| **Weather analysis** | **Explorer mode** |
+| ![Weather analysis](mj/website/media/screenshots/pixel-07-atmospheric-intelligence.webp) | ![Explorer mode](mj/website/media/screenshots/pixel-08-explorer-records.webp) |
+
+[Website instructions](mj/README.md) · [All screenshots](mj/website/media/screenshots/)
+
 ## Project structure
 
 ```text
