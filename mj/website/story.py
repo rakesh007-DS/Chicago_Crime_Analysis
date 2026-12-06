@@ -79,7 +79,7 @@ def case_file():
         ("02", "Anatomy of crime", "What is recorded, when, and where.", "chart"),
         ("03", "The hidden geography", f"K-Means on all records; OPTICS on a {s['optics_sample']:,}-record sample.", "clusters"),
         ("04", "Connecting the evidence", f"{s['rules']} Apriori rules, checked again on later records.", "network"),
-        ("05", "Beyond the present", "The daily record, and the Prophet forecast in progress.", "forecast"),
+        ("05", "Beyond the present", "The daily record, and Russine's 30-day Prophet forecast.", "forecast"),
         ("06", "Atmospheric intelligence", "Daily weather joined to daily counts." if w else "Weather join pending.", "cloud"),
         ("07", "Back to headquarters", "Filters, maps and every result in one place.", "explorer"),
     ]
@@ -462,8 +462,37 @@ def forecast_pending():
         "Russine POUELMO NGONDIA",
         "The forecast, its uncertainty interval and its evaluation are being produced in the team's forecasting "
         "notebook. Nothing on this page is a prediction.",
-        "results/forecasting/forecast.csv (ds, yhat, yhat_lower, yhat_upper) + metrics.json",
+        "mj/website/data/prophet_forecast.csv (ds, yhat, yhat_lower, yhat_upper) + metrics.json",
     )
+
+
+def forecast_summary(fc):
+    """Side card for Russine's verified Prophet export: horizon, MAE/MAPE and a short reading note."""
+    m = fc["metrics"]
+    future = fc["future"]
+    mean_hat = float(future["yhat"].mean()) if len(future) else None
+    horizon_stats = [
+        stat(str(m.get("horizon_days", len(future))), "days ahead",
+             f"{future['ds'].min():%d %b %Y} – {future['ds'].max():%d %b %Y}" if len(future) else None),
+    ]
+    if mean_hat is not None:
+        horizon_stats.append(stat(f"{mean_hat:.0f}", "mean forecast / day", "across the 30-day horizon"))
+    children = [
+        html.P([html.Span("PROPHET · 30 DAYS", className="ch-tab"), " CITY-WIDE"], className="kicker"),
+        html.Div(className="stat-row stat-row--tight", children=horizon_stats),
+    ]
+    if "mae" in m and "mape" in m:
+        children.append(html.Div(className="stat-row stat-row--tight", children=[
+            stat(f"{m['mae']:.1f}", "MAE (records / day)", f"backtest on last {m.get('test_days', 30)} complete days"),
+            stat(f"{m['mape']:.1f}%", "MAPE", f"backtest: {m.get('backtest_train_days', 333)} training days"),
+        ]))
+    children.extend([
+        note("The final Prophet model was trained on 363 complete days. The backtest used 333 training days and 30 held-out days. "
+             "The mustard band is the uncertainty interval; the navy dotted line is the point forecast. "
+             "This is a city-wide model — it does not change with crime-type or ward filters."),
+        note("Analysis and export by Russine POUELMO NGONDIA (Prophet_part.ipynb).", cls="credit-note"),
+    ])
+    return html.Div(className="forecast-card", children=children)
 
 
 def time_chapter():
@@ -471,6 +500,14 @@ def time_chapter():
     fc = data.forecast()
     (hi_m, hi_v), (lo_m, lo_v) = t["top_month"], t["low_month"]
     (b_day, b_n), (q_day, q_n) = t["busiest"], t["quietest"]
+    explain = ("Thin line: observed records per day. Red: centred 7-day average. Hollow markers are the two "
+               "partial edge days.")
+    if fc is not None:
+        explain += (" Navy dotted line: Prophet point forecast for the next "
+                    f"{fc['metrics'].get('horizon_days', len(fc['future']))} days. Mustard band: uncertainty interval "
+                    "(yhat_lower – yhat_upper). Methodology and export by Russine POUELMO NGONDIA.")
+    else:
+        explain += " The shaded zone to the right is where the forecast will appear once delivered."
     return chapter(5, "time", "TEMPORAL PATTERNS", "Beyond the present",
                    f"The record, day by day. {hi_m:%B} runs {100 * (hi_v / lo_v - 1):.0f}% above {lo_m:%B}; "
                    f"{t['busiest_days'][0]}s and {t['busiest_days'][1]}s are the busiest days of the week.", setting=dict(
@@ -480,10 +517,10 @@ def time_chapter():
         lazy("ch05"),
         html.Div(className="time-grid", **{"data-lazy": "ch05"}, children=[
             html.Div(className="time-main", children=[
-                panel("A year of records", graph("t-line", cls="draw-line"), kicker="HISTORICAL · OBSERVED",
-                      explain="Thin line: records per day. Red: centred 7-day average. Red rings mark the two "
-                              "partial days at the edges of the export. The shaded zone to the right is where the "
-                              "forecast will appear once delivered."),
+                panel("A year of records — and the next 30 days" if fc is not None else "A year of records",
+                      graph("t-line", cls="draw-line"),
+                      kicker="OBSERVED · PROPHET FORECAST" if fc is not None else "HISTORICAL · OBSERVED",
+                      explain=explain),
                 panel("The year as a calendar", graph("t-cal"), kicker="ONE CELL PER DAY",
                       explain="Rows are weekdays, columns are weeks. Brighter cells hold more records. Partial edge days are blank."),
             ]),
@@ -492,7 +529,7 @@ def time_chapter():
                 stat(f"{q_n}", "quietest complete day", f"{q_day:%A %d %B %Y}", count=q_n),
                 stat(f"{hi_v:.0f}", f"records / day, {hi_m:%B}", "highest monthly rate", count=round(hi_v)),
                 stat(f"{lo_v:.0f}", f"records / day, {lo_m:%B}", "lowest monthly rate", count=round(lo_v)),
-                html.Div(id="t-forecast", children=forecast_pending() if fc is None else None),
+                html.Div(id="t-forecast", children=forecast_pending() if fc is None else forecast_summary(fc)),
             ]),
         ]),
     ])
@@ -586,12 +623,15 @@ def finale():
     w = data.weather_results()
     t = data.time_facts()
     name, n, share = t["top_type"]
+    fc = data.forecast()
     findings = [
         ("02", f"{n:,}", f"{name.lower()} records, the most common type at {share:.1f}% of all records"),
         ("02", f"{f['arrest_pct']:.1f}%", f"of records note an arrest; for narcotics it is {t['narcotics_arrest_pct']:.0f}%"),
         ("03", f"{s['kmeans_silhouette']:.3f}", "K-Means silhouette for a two-region north/south split"),
         ("03", f"{s['optics_coverage']:.1%}", f"of the OPTICS sample assigned to {s['optics_clusters']} dense clusters"),
         ("04", f"{s['top_lift']:.1f}×", "lift of the strongest rule: arrest on the street → narcotics"),
+        ("05", f"{fc['metrics']['mape']:.1f}%" if fc and "mape" in fc["metrics"] else "—",
+         "Prophet MAPE on a 30-day backtest (Russine POUELMO NGONDIA)"),
         ("06", f"{w['indicators']['correlation']:.2f}" if w else "—", "correlation between daily records and temperature"),
     ]
     return chapter(7, "finale", "CASE SUMMARY", "Back to headquarters",

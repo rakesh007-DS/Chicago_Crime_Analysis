@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = ROOT / "data" / "chicago_crimes.csv"
 SPATIAL = ROOT / "results" / "spatial_patterns"
 FORECAST = ROOT / "results" / "forecasting"
+# Local handoff copy of Russine's export (preferred). Shared results/forecasting/ remains the optional team path.
+FORECAST_LOCAL = Path(__file__).resolve().parent / "data"
 GEO = Path(__file__).resolve().parent / "assets" / "geo"
 
 GRID_M = 400  # same cell size as export_cluster_map in notebook 02
@@ -37,7 +39,7 @@ STATUS = [
     ("OPTICS density clustering", "Mahij Gosai", "verified", "results/spatial_patterns/"),
     ("Apriori association rules", "Mahij Gosai", "verified", "results/spatial_patterns/"),
     ("Weather and crime", "Dinh Chi NGUYEN", "verified", "notebooks/03_weather_and_dashboard.ipynb"),
-    ("Prophet forecasting", "Russine POUELMO NGONDIA", "pending", "expects results/forecasting/"),
+    ("Prophet forecasting", "Russine POUELMO NGONDIA", "verified", "mj/website/data/prophet_forecast.csv · Prophet_part.ipynb"),
     ("Final combined notebook", "Russine POUELMO NGONDIA", "pending", "team integration"),
 ]
 
@@ -215,17 +217,44 @@ def weather_results():
 
 @lru_cache(maxsize=1)
 def forecast():
-    """results/forecasting/forecast.csv with Prophet's ds, yhat, yhat_lower, yhat_upper columns.
-    Optional metrics.json (for example mae, rmse, mape, horizon_days). Returns None until delivered."""
-    path = FORECAST / "forecast.csv"
-    if not path.is_file():
+    """Prophet daily forecast from Russine's notebook export.
+
+    Looks first in mj/website/data/prophet_forecast.csv (handoff copy), then in
+    results/forecasting/forecast.csv. Requires ds, yhat, yhat_lower, yhat_upper.
+    Metrics come from the matching metrics.json when present (MAE and MAPE verified
+    in Prophet_part.ipynb). The forecast is city-wide on complete days only.
+    """
+    candidates = [
+        (FORECAST_LOCAL / "prophet_forecast.csv", FORECAST_LOCAL / "metrics.json"),
+        (FORECAST / "forecast.csv", FORECAST / "metrics.json"),
+        (FORECAST / "prophet_forecast.csv", FORECAST / "metrics.json"),
+    ]
+    path = metrics_path = None
+    for csv_path, m_path in candidates:
+        if csv_path.is_file():
+            path, metrics_path = csv_path, m_path
+            break
+    if path is None:
         return None
-    fc = pd.read_csv(path, parse_dates=["ds"])
+    fc = pd.read_csv(path, parse_dates=["ds"]).sort_values("ds").reset_index(drop=True)
     if not {"ds", "yhat", "yhat_lower", "yhat_upper"} <= set(fc.columns):
         return None
-    metrics_path = FORECAST / "metrics.json"
-    metrics = json.loads(metrics_path.read_text()) if metrics_path.is_file() else {}
-    return {"forecast": fc, "metrics": metrics}
+    # Complete observed days match Russine's count_crimes_per_day (first and last partial days removed).
+    daily = per_day(crimes())
+    partial = set(facts()["partial_days"])
+    complete = daily.drop([d for d in partial if d in daily.index], errors="ignore")
+    cutoff = complete.index.max() if len(complete) else daily.index.max()
+    future = fc[fc["ds"] > cutoff].copy()
+    fitted = fc[fc["ds"] <= cutoff].copy()
+    metrics = json.loads(metrics_path.read_text()) if metrics_path and metrics_path.is_file() else {}
+    return {
+        "forecast": fc,
+        "future": future,
+        "fitted": fitted,
+        "cutoff": cutoff,
+        "metrics": metrics,
+        "path": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
+    }
 
 
 # ---------- filtering and aggregates ----------

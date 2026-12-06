@@ -169,16 +169,40 @@ def rules_panel():
 
 
 def forecast_panel():
+    """Filtered daily history plus the city-wide Prophet horizon (never refiltered by type/ward)."""
     fc = data.forecast()
-    body = [panel("History for the selection", graph("ex-history", cls="draw-line"), kicker="OBSERVED DAILY RECORDS",
-                  explain="Observed daily records for the current filters, with the 7-day average. No values are predicted.")]
+    body = [
+        scope("The history chart follows the rail filters. The Prophet chart below is always city-wide "
+              "on complete days — crime-type and ward filters do not change it."),
+        panel("History for the selection", graph("ex-history", cls="draw-line"), kicker="OBSERVED DAILY RECORDS",
+              explain="Observed daily records for the current filters, with the 7-day average. No values are predicted."),
+    ]
     if fc is None:
         body.append(forecast_pending())
     else:
         m = fc["metrics"]
-        body.append(html.Div(className="stat-row", children=[stat(f"{v:,.2f}" if isinstance(v, float) else str(v), k)
-                                                             for k, v in m.items()]))
-    return html.Div(className="ex-panel ex-forecast", children=body)
+        future = fc["future"]
+        metrics_row = []
+        if "mae" in m and "mape" in m:
+            metrics_row = [
+                stat(f"{m['mae']:.1f}", "MAE (records / day)",
+                     f"backtest · last {m.get('test_days', 30)} complete days"),
+                stat(f"{m['mape']:.1f}%", "MAPE",
+                     f"backtest: {m.get('backtest_train_days', 333)} training days"),
+                stat(str(m.get("horizon_days", len(future))), "days ahead",
+                     f"{future['ds'].min():%d %b %Y} – {future['ds'].max():%d %b %Y}" if len(future) else None),
+            ]
+        body.extend([
+            panel("City-wide Prophet forecast", graph("ex-forecast", cls="draw-line"),
+                  kicker="OBSERVED · UNCERTAINTY · POINT FORECAST",
+                  explain="Navy dotted line: Prophet point forecast. Mustard band: uncertainty interval "
+                          "(yhat_lower – yhat_upper). Red history is the full city record for complete days. "
+                          "Methodology and export by Russine POUELMO NGONDIA."),
+            html.Div(className="stat-row", children=metrics_row) if metrics_row else None,
+            note("Analysis and export by Russine POUELMO NGONDIA (Prophet_part.ipynb). "
+                 f"Source: {fc['path']}.", cls="credit-note"),
+        ])
+    return html.Div(className="ex-panel ex-forecast", children=[c for c in body if c is not None])
 
 
 def weather_panel():
@@ -221,6 +245,7 @@ def status_panel():
             html.Li(f"{f['ward_zero']} records have ward 0 and are left out of ward charts."),
             html.Li("Weather: data/chicago_weather.csv from Chi's notebook 03 (Open-Meteo archive, 41.88° N, "
                     "87.63° W), complete days only, so weather views leave out the partial edge days."),
+            html.Li("Prophet forecast: city-wide daily counts on complete days only (partial first/last days removed). Verified MAE/MAPE from Russine's Prophet_part.ipynb; filters do not retrain or subset the forecast."),
             html.Li("Counts describe reported offences, not population-adjusted risk."),
         ]), kicker="METHOD", expand=False),
     ])

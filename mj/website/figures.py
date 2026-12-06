@@ -278,17 +278,26 @@ def optics_sizes():
 
 # ---------- Chapter 05 · time ----------
 
-def timeline(df=None, show_forecast_zone=True):
+def timeline(df=None, show_forecast_zone=True, include_forecast=None):
+    """Daily records with optional Prophet forecast.
+
+    include_forecast: True forces the aggregate Prophet horizon on; False keeps history only;
+    None (default) shows the forecast when the full crime table is plotted.
+    The forecast is always city-wide and is never filtered by crime type or ward.
+    """
     df = data.crimes() if df is None else df
     daily = data.per_day(df)
     if daily.empty:
         return empty()
+    using_full = df is data.crimes() or len(df) == len(data.crimes())
+    if include_forecast is None:
+        include_forecast = using_full
     partial = data.facts()["partial_days"]
     full = daily.drop([d for d in partial if d in daily.index])
     smooth = full.rolling(7, center=True, min_periods=4).mean()
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=full.index, y=full.values, mode="lines", name="Daily records", meta="daily",
-                             line=dict(color="rgba(24,32,34,0.35)", width=1),
+    fig.add_trace(go.Scatter(x=full.index, y=full.values, mode="lines", name="Observed daily records", meta="daily",
+                             line=dict(color="rgba(24,32,34,0.40)", width=1.2),
                              hovertemplate="%{x|%a %d %b %Y}<br>%{y:,} records<extra></extra>"))
     fig.add_trace(go.Scatter(x=smooth.index, y=smooth.values, mode="lines", name="7-day average", meta="smooth",
                              line=dict(color=RED, width=3),
@@ -299,17 +308,19 @@ def timeline(df=None, show_forecast_zone=True):
                                  marker=dict(size=10, symbol="square", color=PAPER, line=dict(color=RED, width=2)),
                                  hovertemplate="%{x|%d %b %Y}<br>%{y:,} records · partial day in the export"
                                                "<extra></extra>"))
-    fc = data.forecast()
-    if fc is not None:
-        f = fc["forecast"]
-        f = f[f["ds"] > daily.index.max()] if len(f[f["ds"] > daily.index.max()]) else f
+    fc = data.forecast() if include_forecast else None
+    if fc is not None and len(fc["future"]):
+        f = fc["future"]
+        # Mustard band for the uncertainty interval; navy for the point forecast — distinct from the red history.
         fig.add_trace(go.Scatter(x=pd.concat([f.ds, f.ds[::-1]]), y=pd.concat([f.yhat_upper, f.yhat_lower[::-1]]),
-                                 fill="toself", fillcolor="rgba(22,140,136,0.18)", line=dict(width=0),
-                                 name="Uncertainty interval", hoverinfo="skip"))
+                                 fill="toself", fillcolor="rgba(249,190,50,0.35)", line=dict(width=0),
+                                 name="Prophet uncertainty", hoverinfo="skip"))
         fig.add_trace(go.Scatter(x=f.ds, y=f.yhat, mode="lines", name="Prophet forecast",
-                                 line=dict(color=TEAL, width=2.5, dash="dot"),
-                                 hovertemplate="%{x|%d %b %Y}<br>forecast %{y:.0f}<extra></extra>"))
-    elif show_forecast_zone:
+                                 line=dict(color=NAVY, width=3, dash="dot"),
+                                 hovertemplate="%{x|%d %b %Y}<br>forecast %{y:.0f}"
+                                               "<br>interval %{customdata[0]:.0f} – %{customdata[1]:.0f}<extra></extra>",
+                                 customdata=list(zip(f.yhat_lower, f.yhat_upper))))
+    elif show_forecast_zone and fc is None:
         end = daily.index.max()
         fig.add_vrect(x0=end, x1=end + pd.Timedelta(days=60), fillcolor="rgba(22,140,136,0.08)",
                       line=dict(color="rgba(22,140,136,0.6)", width=1.5, dash="dot"))
@@ -318,6 +329,14 @@ def timeline(df=None, show_forecast_zone=True):
     fig.update_layout(height=360, hovermode="x unified", margin=dict(l=48, r=16, t=10, b=34),
                       legend=dict(orientation="h", y=1.08, x=0), yaxis=dict(title="records per day", rangemode="tozero"))
     return fig
+
+
+def prophet_forecast_figure():
+    """City-wide Prophet chart: observed history, 30-day forecast and uncertainty band."""
+    fc = data.forecast()
+    if fc is None:
+        return empty("Prophet forecast unavailable")
+    return timeline(include_forecast=True, show_forecast_zone=False)
 
 
 def calendar(df=None):

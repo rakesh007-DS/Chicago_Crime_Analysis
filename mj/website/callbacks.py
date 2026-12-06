@@ -266,7 +266,14 @@ def register(app):
     @app.callback(Output("ex-history", "figure"), Input("ex-filter", "data"))
     def history(f):
         df, _, _ = selection(f)
-        return fx.timeline(df) if not df.empty else fx.empty()
+        # Filtered history only — never overlay the city-wide Prophet series on a subset.
+        return fx.timeline(df, show_forecast_zone=False, include_forecast=False) if not df.empty else fx.empty()
+
+    @app.callback(Output("ex-forecast", "figure"), Input("ex-panel", "value"))
+    def explorer_forecast(panel):
+        if panel != "forecast" or data.forecast() is None:
+            raise PreventUpdate
+        return fx.prophet_forecast_figure()
 
     @app.callback(Output("ex-weather-kpis", "children"), Output("ex-w-line", "figure"), Output("ex-w-scatter", "figure"),
                   Output("ex-w-groups", "figure"), Input("ex-filter", "data"))

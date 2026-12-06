@@ -84,9 +84,9 @@ async def screens():
             await shot(page, "05-evidence-board", tmp)
 
             await to(page, "#ch05 .time-grid", "start", 2600)
-            await page.evaluate("window.scrollBy(0, -110)")
+            await page.evaluate("window.scrollTo(0, document.querySelector('#ch05 .time-grid').getBoundingClientRect().top + window.scrollY - 80)")
             await page.wait_for_timeout(900)
-            await shot(page, "06-timeline-and-forecast-status", tmp)
+            await shot(page, "06-timeline-and-forecast", tmp)
 
             await to(page, "#ch06 .weather-grid", "start", 2400)
             await page.evaluate("window.scrollBy(0, -120)")
@@ -98,6 +98,14 @@ async def screens():
             await page.wait_for_timeout(3500)
             await shot(page, "08-explorer-records", tmp)
 
+            await page.goto(URL + "/explorer?panel=forecast", wait_until="networkidle")
+            await page.wait_for_timeout(3500)
+            await page.evaluate("window.scrollTo(0, 180)")
+            await page.wait_for_timeout(800)
+            await shot(page, "08b-explorer-forecast", tmp)
+
+            await page.goto(URL + "/explorer", wait_until="networkidle")
+            await page.wait_for_timeout(2000)
             await page.click("button:has-text('Dec – Feb')")
             await page.wait_for_timeout(2500)
             await page.click("#ex-mapview label:has-text('Wards')")
@@ -174,7 +182,8 @@ async def video():
             await page.click("#st-top .top-rule >> nth=0")
             await page.wait_for_timeout(2600)
 
-            await to(page, "#ch05 .time-grid", "start", 2000)
+            await to(page, "#ch05 .time-grid", "start", 2200)
+            await page.wait_for_timeout(1600)
             await to(page, "#ch06 .weather-grid", "start", 1200)
             await page.hover(".atmo-card[data-atmo='rain']")
             await page.wait_for_timeout(1800)
@@ -187,8 +196,10 @@ async def video():
             await page.wait_for_timeout(2000)
             await page.click("#ex-mapview label:has-text('Wards')")
             await page.wait_for_timeout(2200)
+            await page.click("#ex-panel label:has(input[value='forecast'])")
+            await page.wait_for_timeout(2200)
             await page.click("#ex-panel label:has(input[value='clusters'])")
-            await page.wait_for_timeout(2600)
+            await page.wait_for_timeout(2200)
             await page.click("#ex-geo [data-geo-mode='kmeans']")
             await page.wait_for_timeout(1500)
             await page.keyboard.press("Control+k")

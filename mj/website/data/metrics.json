@@ -1,0 +1,10 @@
+{
+  "mae": 58.2,
+  "mape": 10.1,
+  "test_days": 30,
+  "horizon_days": 30,
+  "train_days": 363,
+  "source": "Prophet_part.ipynb (Russine POUELMO NGONDIA)",
+  "notes": "Backtest hides the last 30 complete days, fits Prophet on the rest, then compares. MAE is mean absolute error in records per day; MAPE is the mean absolute percentage error. The backtest trains on 333 days; the final forecast trains on all 363 complete days.",
+  "backtest_train_days": 333
+}

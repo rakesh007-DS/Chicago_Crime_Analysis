@@ -372,6 +372,13 @@ html:not(.anim-ready) .tr-train { transform: translateX(18vw); }
 .time-side .stat { background: var(--paper); border: var(--b); box-shadow: var(--sh-sm); padding: var(--s3) var(--s4); }
 .time-side .stat-value { color: var(--teal); }
 .time-side .pending { grid-template-columns: 1fr; justify-items: center; text-align: left; padding: var(--s4); }
+.time-side .forecast-card { display: grid; gap: var(--s3); padding: var(--s4);
+  border: 2px solid var(--ink); background: var(--paper); box-shadow: 3px 3px 0 var(--ink); }
+.time-side .forecast-card .stat-row { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.time-side .forecast-card .stat { min-width: 0; padding: 10px; }
+.time-side .forecast-card .stat-value { font-size: 26px; }
+.time-side .forecast-card .stat-label { letter-spacing: .04em; }
+.stat-row--tight { gap: var(--s3) !important; }
 .draw-line .scatterlayer { clip-path: inset(0 calc((1 - var(--draw, 1)) * 100%) 0 0); }
 
 /* ---------- 06 weather ---------- */

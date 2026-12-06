@@ -24,8 +24,10 @@ The notebook contains the code, charts, results and observations. The website re
 | Spatial analysis | Association rules |
 |---|---|
 | ![Cluster comparison](website/media/screenshots/pixel-04-kmeans-optics-comparison.webp) | ![Apriori evidence board](website/media/screenshots/pixel-05-evidence-board.webp) |
-| **Weather analysis** | **Explorer mode** |
-| ![Weather](website/media/screenshots/pixel-07-atmospheric-intelligence.webp) | ![Explorer](website/media/screenshots/pixel-08-explorer-records.webp) |
+| **Prophet forecast** | **Weather analysis** |
+| ![Timeline & forecast](website/media/screenshots/pixel-06-timeline-and-forecast.webp) | ![Weather](website/media/screenshots/pixel-07-atmospheric-intelligence.webp) |
+| **Explorer mode** | **Explorer forecast** |
+| ![Explorer](website/media/screenshots/pixel-08-explorer-records.webp) | ![Forecast](website/media/screenshots/pixel-08b-explorer-forecast.webp) |
 
 [All screenshots](website/media/screenshots/)
 
@@ -73,13 +75,13 @@ from mj.website.app import run_dashboard
 run_dashboard()
 ```
 
-The website uses the shared crime CSV, weather CSV and existing spatial exports. It does not modify them. The clustering and Apriori sections have a fixed data scope; date and crime-type filters do not retrain the algorithms.
+The website uses the shared crime CSV, weather CSV, existing spatial exports and Russine's Prophet forecast handoff under `mj/website/data/`. It does not modify the shared files. The clustering and Apriori sections have a fixed data scope; date and crime-type filters do not retrain the algorithms.
 
 ## Other team contributions
 
-The website also includes Rakesh PALLEPOGU's crime grouping and statistics, and Dinh Chi NGUYEN's weather analysis (excluding the two incomplete days). Russine POUELMO NGONDIA's Prophet forecasting and final notebook integration are still pending in the version available to this branch.
+The website also includes Rakesh PALLEPOGU's crime grouping and statistics, Dinh Chi NGUYEN's weather analysis (excluding the two incomplete days), and Russine POUELMO NGONDIA's Prophet forecast of city-wide daily counts.
 
-For the forecast, the website expects `results/forecasting/forecast.csv` with `ds`, `yhat`, `yhat_lower` and `yhat_upper`. An optional `metrics.json` in the same folder can provide MAE, RMSE, MAPE and the forecast horizon. Until the export exists, the forecast section is marked as under development.
+The forecast uses Russine's `Prophet_part.ipynb` export: a handoff copy lives at [`website/data/prophet_forecast.csv`](website/data/prophet_forecast.csv) with [`metrics.json`](website/data/metrics.json) (MAE 58.2 records/day, MAPE 10.1% on a 30-day backtest, trained on the preceding 333 days; the final model uses all 363 complete days). Columns are `ds`, `yhat`, `yhat_lower`, `yhat_upper`. The story timeline and Explorer Forecast panel show the observed history (red), uncertainty band (mustard) and point forecast (navy). The model is city-wide on complete days only — Explorer crime-type and ward filters do not change it. A notebook copy is in [`notebook/Prophet_part.ipynb`](notebook/Prophet_part.ipynb). The Prophet notebook is preserved as supplied; to rerun it, install `prophet` and point its CSV input at the shared `data/chicago_crimes.csv`. Russine's final combined notebook remains pending at team level.
 
 The map shows recorded crime concentrations, not neighbourhood risk. The association rules and weather correlations do not establish causation.
 
