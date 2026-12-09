@@ -3,7 +3,7 @@ import pandas as pd
 from dash import dcc, html
 
 from mj.website import data, figures as fx
-from mj.website.components import graph, icon, img, note, panel, pending, scope, stat, status_chip
+from mj.website.components import graph, icon, img, note, panel, pending, scope, stat, status_chip, status_sources
 from mj.website.story import apriori_block, comparison_table, forecast_pending, geo_block, limitations
 from mj.website.theme import MAP_CONFIG
 
@@ -51,7 +51,7 @@ def rail():
                          value=[], multi=True, placeholder="All 50 wards", className="dd"),
         ]),
         note("Filters change record counts, maps, time charts and weather. Clustering and Apriori results "
-             "are fixed notebook outputs and do not respond.", cls="rail-note"),
+             "and the city-wide Prophet forecast are fixed notebook outputs and do not respond.", cls="rail-note"),
         html.Div(className="rail-actions", children=[
             html.Button([icon("reset"), "Reset filters"], id="ex-reset", className="btn btn--ghost btn--sm", n_clicks=0),
             html.Button([icon("download"), "Export aggregates (CSV)"], id="ex-export", className="btn btn--ghost btn--sm", n_clicks=0),
@@ -228,11 +228,11 @@ def status_panel():
     edges = ", ".join(f"{d:%d %b %Y} ({n} records)" for d, n in f["partial_days"].items())
     return html.Div(className="ex-panel", children=[
         html.Div(className="grid-2", children=[
-            panel("Analysis status", html.Table(className="data-table", children=[
+            panel("Analysis status", html.Table(className="data-table analysis-status-table", children=[
                 html.Thead(html.Tr([html.Th("Analysis"), html.Th("Owner"), html.Th("Status"), html.Th("Source")])),
-                html.Tbody([html.Tr([html.Td(a), html.Td(o), html.Td(status_chip(lv)), html.Td(src, className="mono dim")])
-                            for a, o, lv, src in data.STATUS]),
-            ]), kicker="WHAT IS VERIFIED", expand=False),
+                html.Tbody([html.Tr([html.Td(a), html.Td(o), html.Td(status_chip(lv)), html.Td(status_sources(src))])
+                            for a, o, lv, src in data.analysis_status()]),
+            ]), kicker="AVAILABLE DELIVERABLES", expand=False),
             panel("Team", html.Ul(className="team", children=[html.Li([html.Strong(n), html.Span(r)]) for n, r in data.TEAM]),
                   kicker="PROGRAMMING FOR DATA SCIENCE · ESILV", expand=False),
         ]),

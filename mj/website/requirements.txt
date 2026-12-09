@@ -1,5 +1,2 @@
+# Compatibility entry point; all runtime dependencies are in the root.
 -r ../../requirements.txt
-dash>=4.0
-plotly>=6.0
-dash-cytoscape>=1.0
-requests

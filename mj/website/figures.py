@@ -278,7 +278,7 @@ def optics_sizes():
 
 # ---------- Chapter 05 · time ----------
 
-def timeline(df=None, show_forecast_zone=True, include_forecast=None):
+def timeline(df=None, show_forecast_zone=True, include_forecast=None, start=None, end=None):
     """Daily records with optional Prophet forecast.
 
     include_forecast: True forces the aggregate Prophet horizon on; False keeps history only;
@@ -286,7 +286,7 @@ def timeline(df=None, show_forecast_zone=True, include_forecast=None):
     The forecast is always city-wide and is never filtered by crime type or ward.
     """
     df = data.crimes() if df is None else df
-    daily = data.per_day(df)
+    daily = data.per_day(df, start, end)
     if daily.empty:
         return empty()
     using_full = df is data.crimes() or len(df) == len(data.crimes())
@@ -392,11 +392,13 @@ def weather_scatter(daily):
                                  customdata=np.column_stack([g.DATE.dt.strftime("%d %b %Y"), g.PRECIP_MM]),
                                  hovertemplate="%{customdata[0]}<br>%{x:.1f} °C · %{customdata[1]} mm<br>"
                                                "%{y:,} records<extra></extra>"))
-    slope, intercept = np.polyfit(daily.TEMP_MEAN, daily.CRIMES, 1)
-    x = np.linspace(daily.TEMP_MEAN.min(), daily.TEMP_MEAN.max(), 50)
-    r = daily.CRIMES.corr(daily.TEMP_MEAN)
-    fig.add_trace(go.Scatter(x=x, y=slope * x + intercept, mode="lines", line=dict(color=RED, width=2.5, dash="dash"),
-                             name=f"Trend {slope:+.1f} per °C · r = {r:.2f}", hoverinfo="skip"))
+    if daily.TEMP_MEAN.nunique() > 1:
+        slope, intercept = np.polyfit(daily.TEMP_MEAN, daily.CRIMES, 1)
+        x = np.linspace(daily.TEMP_MEAN.min(), daily.TEMP_MEAN.max(), 50)
+        r = daily.CRIMES.corr(daily.TEMP_MEAN) if daily.CRIMES.nunique() > 1 else np.nan
+        r_label = f"{r:.2f}" if np.isfinite(r) else "undefined"
+        fig.add_trace(go.Scatter(x=x, y=slope * x + intercept, mode="lines", line=dict(color=RED, width=2.5, dash="dash"),
+                                 name=f"Trend {slope:+.1f} per °C · r = {r_label}", hoverinfo="skip"))
     fig.update_layout(height=360, margin=dict(l=52, r=12, t=8, b=40),
                       legend=dict(orientation="h", y=1.1, x=0),
                       xaxis=dict(title="mean temperature of the day (°C)"), yaxis=dict(title="records that day"))

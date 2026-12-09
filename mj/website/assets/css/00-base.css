@@ -217,7 +217,13 @@ body.intro-pending .topbar, body.intro-playing .topbar { opacity: 0; transform: 
 /* ---------- status, scope, pending ---------- */
 .chip { display: inline-block; font: 700 12px/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; padding: 5px 7px; border: 2px solid var(--ink); white-space: nowrap; }
 .chip--verified { background: var(--teal); color: var(--paper); }
-.chip--integrated { background: var(--mustard); color: var(--ink); }
+.chip--integrated { background: var(--teal); color: var(--paper); }
+.chip--review { background: var(--mustard); color: var(--ink); }
+.status-sources { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.35; }
+.status-sources a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.status-table .status-sources { margin-top: 4px; }
+.analysis-status-table .chip, .status-table .chip { white-space: normal; }
+.analysis-status-table td { min-width: 0; }
 .chip--pending { background: var(--paper); color: var(--muted); border-style: dashed; }
 .scope { display: flex; align-items: center; gap: var(--s3); font-size: 14px; color: var(--ink); margin: 0 0 var(--s4); flex-wrap: wrap; }
 .scope-tag { font: 400 8px/1 var(--f-px); letter-spacing: .06em; padding: 7px 8px; background: var(--red); color: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
