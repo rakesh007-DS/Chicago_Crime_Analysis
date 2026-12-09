@@ -1,77 +1,66 @@
-# Chicago Crime Analysis
+# Chicago After Dark
 
-A Programming for Data Science project using recorded Chicago crime events to explore geographical concentrations, frequent patterns and temporal trends.
+Programming for Data Science · ESILV · 2026
 
-**Dataset:** [Chicago Data Portal — Crimes, One Year Prior to Present](https://data.cityofchicago.org/api/views/x2n5-8w5q). Frozen snapshot: 26 November 2025 – 25 November 2026; 230,296 raw records, 229,785 after removing missing coordinates. All analyses use the same CSV.
+A year of Chicago crime records, explored through statistics, spatial clustering, association rules, forecasting and weather data.
 
-## Website preview
+![Chicago After Dark](mj/website/media/screenshots/pixel-01-landing-page.webp)
 
-![Chicago After Dark landing page](mj/website/media/screenshots/pixel-01-landing-page.webp)
+[Final notebook](notebooks/00_integrated_analysis.ipynb) · [Demo video](mj/website/media/demo/pixel-chicago-after-dark.mp4) · [Screenshots](mj/website/media/screenshots/) · [Original dashboard proof](results/weather_dashboard/dashboard_proof.html)
 
-| Crime statistics | Spatial clustering |
+## What we found
+
+| 229,785 records | 27 OPTICS clusters | 92% rule persistence | 10.1% forecast MAPE |
+|---|---|---|---|
+| 511 missing coordinates removed | 15,000-record sample; exploratory | 69 of 75 rules persist | 30-day backtest |
+
+- Theft is the most recorded category (50,120). K-Means identifies two broad regions (silhouette 0.541).
+- Temperature and daily crime counts have a positive correlation (r = 0.72).
+- Recorded counts are not individual risk; associations do not establish causation.
+
+## Two dashboards
+
+| Chicago After Dark | Original weather dashboard |
 |---|---|
-| ![Anatomy of crime](mj/website/media/screenshots/pixel-02-anatomy-of-crime.webp) | ![K-Means and OPTICS comparison](mj/website/media/screenshots/pixel-04-kmeans-optics-comparison.webp) |
-| **Apriori association rules** | **Prophet forecasting** |
-| ![Apriori evidence board](mj/website/media/screenshots/pixel-05-evidence-board.webp) | ![Timeline and Prophet forecast](mj/website/media/screenshots/pixel-06-timeline-and-forecast.webp) |
-| **Weather analysis** | **Explorer mode** |
-| ![Weather analysis](mj/website/media/screenshots/pixel-07-atmospheric-intelligence.webp) | ![Explorer mode](mj/website/media/screenshots/pixel-08-explorer-records.webp) |
+| Story + Explorer, maps, rules and forecast | Crime filters, density map and weather charts |
+| `python -m dashboards.after_dark` | `python -m dashboards.weather` |
+| [localhost:8050](http://127.0.0.1:8050) | [localhost:8060](http://127.0.0.1:8060) |
 
-[Website instructions](mj/README.md) · [All screenshots](mj/website/media/screenshots/)
+| Explorer · Prophet | Chi’s weather dashboard |
+|---|---|
+| ![Explorer with forecasting](mj/website/media/screenshots/pixel-08b-explorer-forecast.webp) | ![Weather dashboard](dashboards/media/weather-dashboard.webp) |
+
+## Run locally
+
+Python 3.12. Clone the repository and run from its root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m dashboards.after_dark
+```
+
+Use a separate terminal with the same environment for the original dashboard. Both read the saved data; no model training is needed. Chi’s standalone app uses an offline density map by default; add `--online-map` for his original live basemap. For the notebooks, run `python -m jupyter lab`. The final notebook reruns the analyses and starts the original Dash app on port 8050 in its last cell; stop After Dark first.
 
 ## Project structure
 
 ```text
-POUELMO_notebook.ipynb  Final integrated notebook
-mj/          Extended Chicago After Dark website and handoff notebooks
-data/        Shared frozen dataset
-notebooks/   Executable analyses with saved outputs
-results/     Exported tables and interactive maps, grouped by analysis
-docs/        Integration notes and methodology
+ dashboards/   Launchers for both dashboards
+ data/         Frozen crime and weather CSVs
+ notebooks/    Final notebook + individual analyses
+ results/      Tables, maps and original dashboard proof
+ mj/           Chicago After Dark implementation and handoff notebooks
+ docs/         Methodology and reproducibility notes
 ```
-
-## Analysis
-
-| Component | Notebook / status |
-|---|---|
-| Exploration and grouping | [01_exploration_and_grouping.ipynb](notebooks/01_exploration_and_grouping.ipynb) |
-| K-Means, OPTICS and Apriori | [02_spatial_and_patterns.ipynb](notebooks/02_spatial_and_patterns.ipynb) |
-| Prophet forecasting | [Prophet_part.ipynb](mj/notebook/Prophet_part.ipynb) · [forecast export](mj/website/data/prophet_forecast.csv) |
-| Weather analysis and Dash dashboard | [03_weather_and_dashboard.ipynb](notebooks/03_weather_and_dashboard.ipynb) · [dashboard proof](results/weather_dashboard/dashboard_proof.html) |
-| Final integrated notebook | [POUELMO_notebook.ipynb](POUELMO_notebook.ipynb) |
-| Extended dashboard | [Chicago After Dark](mj/README.md) |
-
-The first notebook retains the original standardized-coordinate K-Means baseline. The second uses projected metre-based coordinates and contains the updated spatial results. See [integration notes](docs/spatial_and_patterns.md) and [results](results/spatial_patterns/).
-
-## Run locally
-
-Python 3.12 recommended.
-
-```bash
-git clone https://github.com/rakesh007-DS/Chicago_Crime_Analysis.git
-cd Chicago_Crime_Analysis
-python -m venv .venv
-source .venv/bin/activate
-pip install -r mj/website/requirements.txt
-python -m jupyter lab
-```
-
-Open `POUELMO_notebook.ipynb` from the repository root, select the project Python kernel, and execute the analysis cells; the last cell starts the original Dash dashboard. Alternatively, open an individual notebook in `notebooks/`. Each notebook resolves the shared CSV and output locations automatically. HTML maps need internet access for the basemap and Leaflet assets. The dataset is already included; do not download a newer rolling snapshot for comparisons.
-
-## Integration
-
-For new team notebooks, use the shared loader with `data/chicago_crimes.csv` when running from the repository root (or `../data/chicago_crimes.csv` from `notebooks/`). Spatial results previously in `results/mj/` now live in `results/spatial_patterns/`. The final notebook uses the shared paths. Run `python -m mj.website.app` from the repository root to launch the extended website separately at http://127.0.0.1:8050 (stop the original Dash app first if it uses that port).
 
 ## Team
 
-| Member | Responsibilities |
+| Member | Contribution |
 |---|---|
-| Rakesh PALLEPOGU | Grouping, statistics, visualizations, original K-Means baseline, repository |
-| Mahij Gosai | K-Means, OPTICS, maps, Apriori |
-| Russine POUELMO NGONDIA | Exploration, Prophet, final notebook integration |
-| Dinh Chi NGUYEN | Weather analysis, Dash dashboard |
+| Rakesh PALLEPOGU | [Grouping, statistics, baseline K-Means](notebooks/01_exploration_and_grouping.ipynb), repository |
+| Mahij Gosai | [K-Means, OPTICS, Apriori](notebooks/02_spatial_and_patterns.ipynb), [Chicago After Dark](mj/README.md) |
+| Russine POUELMO NGONDIA | Exploration, [Prophet](mj/notebook/Prophet_part.ipynb), [final integration](notebooks/00_integrated_analysis.ipynb) |
+| Dinh Chi NGUYEN | [Weather analysis and original Dash app](notebooks/03_weather_and_dashboard.ipynb) |
 
-## Limitations
-
-Counts describe recorded offenses, not population-adjusted risk. Midnight may represent approximate occurrence times. OPTICS uses a reproducible sample; the cluster boundaries are exploratory. Association rules are not causal. Future forecasts concern aggregate counts, not individual crimes.
-
-The final submission includes the integrated notebook with a main block and dashboard launch cell. Separate team analyses and saved exports remain available for review.
+Data: [Chicago Data Portal](https://data.cityofchicago.org/Public-Safety/Crimes-One-Year-Prior-to-Present/x2n5-8w5q), frozen 26 Nov 2025 – 25 Nov 2026 (230,296 raw records); weather: [Open-Meteo](https://open-meteo.com/). [Reproducibility and limitations](docs/reproducibility.md).

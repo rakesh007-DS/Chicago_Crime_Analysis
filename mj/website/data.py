@@ -33,7 +33,7 @@ TEAM = [
 ]
 
 REPO_URL = "https://github.com/rakesh007-DS/Chicago_Crime_Analysis"
-FINAL_NOTEBOOK = "POUELMO_notebook.ipynb"
+FINAL_NOTEBOOK = "notebooks/00_integrated_analysis.ipynb"
 
 
 def notebook_status(path):

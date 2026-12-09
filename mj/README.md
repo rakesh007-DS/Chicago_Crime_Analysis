@@ -47,7 +47,7 @@ The dashboard and final integrated notebook are available on `main`. From the re
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r mj/website/requirements.txt
+pip install -r requirements.txt
 python -m jupyter lab
 ```
 
@@ -81,7 +81,7 @@ The website uses the shared crime CSV, weather CSV, existing spatial exports and
 
 The website also includes Rakesh PALLEPOGU's crime grouping and statistics, Dinh Chi NGUYEN's weather analysis (excluding the two incomplete days), and Russine POUELMO NGONDIA's Prophet forecast of city-wide daily counts.
 
-The forecast uses Russine's `Prophet_part.ipynb` export: a handoff copy lives at [`website/data/prophet_forecast.csv`](website/data/prophet_forecast.csv) with [`metrics.json`](website/data/metrics.json) (MAE 58.2 records/day, MAPE 10.1% on a 30-day backtest, trained on the preceding 333 days; the final model uses all 363 complete days). Columns are `ds`, `yhat`, `yhat_lower`, `yhat_upper`. The story timeline and Explorer Forecast panel show the observed history (red), uncertainty band (mustard) and point forecast (navy). The model is city-wide on complete days only — Explorer crime-type and ward filters do not change it. A notebook copy is in [`notebook/Prophet_part.ipynb`](notebook/Prophet_part.ipynb). The Prophet notebook is preserved as supplied; to rerun it, install `prophet` and point its CSV input at the shared `data/chicago_crimes.csv`. Russine's [final combined notebook](../POUELMO_notebook.ipynb) is integrated on main. The dashboard checks its saved execution evidence when displaying the status. The website keeps the supplied Prophet CSV and its matching saved metrics together; a fresh fit with a different library version may give slightly different values. In Explorer, filtered daily series include zero-count days within the chosen calendar range.
+The forecast uses Russine's `Prophet_part.ipynb` export: a handoff copy lives at [`website/data/prophet_forecast.csv`](website/data/prophet_forecast.csv) with [`metrics.json`](website/data/metrics.json) (MAE 58.2 records/day, MAPE 10.1% on a 30-day backtest, trained on the preceding 333 days; the final model uses all 363 complete days). Columns are `ds`, `yhat`, `yhat_lower`, `yhat_upper`. The story timeline and Explorer Forecast panel show the observed history (red), uncertainty band (mustard) and point forecast (navy). The model is city-wide on complete days only — Explorer crime-type and ward filters do not change it. A notebook copy is in [`notebook/Prophet_part.ipynb`](notebook/Prophet_part.ipynb). The Prophet notebook is preserved as supplied; to rerun it, install `prophet` and point its CSV input at the shared `data/chicago_crimes.csv`. Russine's [final combined notebook](../notebooks/00_integrated_analysis.ipynb) is integrated on main. The dashboard checks its saved execution evidence when displaying the status. The website keeps the supplied Prophet CSV and its matching saved metrics together; a fresh fit with a different library version may give slightly different values. In Explorer, filtered daily series include zero-count days within the chosen calendar range.
 
 The map shows recorded crime concentrations, not neighbourhood risk. The association rules and weather correlations do not establish causation.
 
