@@ -1,6 +1,8 @@
 """Dash callbacks. Heavy results are read from cache; nothing here reruns clustering or Apriori."""
 from urllib.parse import parse_qs
 
+import math
+
 import pandas as pd
 from dash import ALL, Input, Output, State, ctx, dcc, html
 from dash.exceptions import PreventUpdate
@@ -252,22 +254,22 @@ def register(app):
                   Output("ex-clock", "figure"), Output("ex-week", "figure"), Output("ex-locations", "figure"),
                   Input("ex-filter", "data"), Input("ex-mapview", "value"))
     def records(f, view):
-        df, _, _ = selection(f)
+        df, start, end = selection(f)
         if df.empty:
             e = fx.empty()
             return fx.explorer_map(df), e, e, e, e, e
         types = fx.ranked_bars(df["PRIMARY DESCRIPTION"].value_counts().head(12), label_width=190)
         types.update_traces(marker_color=[("#D93632" if t in (f or {}).get("types", []) else "#F17B65")
                                           for t in df["PRIMARY DESCRIPTION"].value_counts().head(12).index[::-1]])
-        return (fx.explorer_map(df, view, (f or {}).get("wards")), types, fx.timeline(df, show_forecast_zone=False),
+        return (fx.explorer_map(df, view, (f or {}).get("wards")), types, fx.timeline(df, show_forecast_zone=False, include_forecast=False, start=start, end=end),
                 fx.hour_clock(df), fx.week_heatmap(df),
                 fx.ranked_bars(df["LOCATION DESCRIPTION"].value_counts().head(8), label_width=250))
 
     @app.callback(Output("ex-history", "figure"), Input("ex-filter", "data"))
     def history(f):
-        df, _, _ = selection(f)
+        df, start, end = selection(f)
         # Filtered history only — never overlay the city-wide Prophet series on a subset.
-        return fx.timeline(df, show_forecast_zone=False, include_forecast=False) if not df.empty else fx.empty()
+        return fx.timeline(df, show_forecast_zone=False, include_forecast=False, start=start, end=end) if not df.empty else fx.empty()
 
     @app.callback(Output("ex-forecast", "figure"), Input("ex-panel", "value"))
     def explorer_forecast(panel):
@@ -278,14 +280,18 @@ def register(app):
     @app.callback(Output("ex-weather-kpis", "children"), Output("ex-w-line", "figure"), Output("ex-w-scatter", "figure"),
                   Output("ex-w-groups", "figure"), Input("ex-filter", "data"))
     def weather(f):
-        df, _, _ = selection(f)
-        daily = data.weather_daily(df) if not df.empty else None
+        df, start, end = selection(f)
+        daily = data.weather_daily(df, start, end) if not df.empty else None
         if daily is None or len(daily) < 3:
             e = fx.empty("Not enough days in this selection")
             return [], e, e, e
         from mj.website.weather import weather_indicators
+        if daily.TEMP_MEAN.nunique() < 2:
+            e = fx.empty("Not enough distinct temperatures")
+            return [], fx.weather_timeline(daily), e, e
         ind = weather_indicators(daily)
-        kp = [stat(f"r = {ind['correlation']:.2f}", "records vs temperature", f"{len(daily)} days"),
+        correlation = ind["correlation"]
+        kp = [stat(f"r = {correlation:.2f}" if math.isfinite(correlation) else "—", "records vs temperature", f"{len(daily)} days"),
               stat(f"{ind['crimes_per_degree']:+.1f}", "records per day per °C"),
               *[stat(f"{row['mean']:.0f}", f"per day · {label.lower()}", f"{int(row['count'])} days")
                 for label, row in ind["by_precipitation"].iterrows()]]

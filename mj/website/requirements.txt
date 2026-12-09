@@ -3,3 +3,4 @@ dash>=4.0
 plotly>=6.0
 dash-cytoscape>=1.0
 requests
+prophet>=1.1.6

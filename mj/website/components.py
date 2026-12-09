@@ -118,9 +118,19 @@ def scope(text):
 
 
 def status_chip(level):
-    labels = {"verified": "Verified export", "integrated": "Integrated", "pending": "Pending"}
+    labels = {"verified": "Verified export", "integrated": "Integrated", "pending": "Pending", "review": "Needs review"}
     return html.Span(labels[level], className=f"chip chip--{level}")
 
 
 def note(text, cls=""):
     return html.P(text, className=f"note {cls}")
+
+
+def status_sources(sources):
+    from mj.website.data import ROOT, REPO_URL
+    return html.Div(className="status-sources", children=[
+        html.A(label, href=f"{REPO_URL}/blob/main/{path}", title=path,
+               target="_blank", rel="noopener") if (ROOT / path).is_file()
+        else html.Span(label + " (not in checkout)", title=path)
+        for path, label in sources
+    ])

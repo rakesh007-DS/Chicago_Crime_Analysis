@@ -5,7 +5,7 @@ from dash import dcc, html
 
 from mj.website import data, figures as fx
 from mj.website.components import (SQUAD, chapter, chapter_head, detective, graph, icon, img, note, panel, pending,
-                                  scope, sign, stat, status_chip)
+                                  scope, sign, stat, status_chip, status_sources)
 from mj.website.network import STYLESHEET
 from mj.website.theme import MAP_CONFIG
 
@@ -650,8 +650,8 @@ def finale():
                     html.Span("Explorer mode · press E", className="cta-s")]),
                 html.Table(className="data-table status-table", children=[
                     html.Caption("Analysis status"),
-                    html.Tbody([html.Tr([html.Td(name), html.Td(owner, className="dim"), html.Td(status_chip(level))])
-                                for name, owner, level, _ in data.STATUS]),
+                    html.Tbody([html.Tr([html.Td([name, status_sources(sources)]), html.Td(owner, className="dim"), html.Td(status_chip(level))])
+                                for name, owner, level, sources in data.analysis_status()]),
                 ]),
             ]),
         ]),

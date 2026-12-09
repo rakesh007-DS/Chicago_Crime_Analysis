@@ -21,6 +21,8 @@ A Programming for Data Science project using recorded Chicago crime events to ex
 ## Project structure
 
 ```text
+POUELMO_notebook.ipynb  Final integrated notebook
+mj/          Extended Chicago After Dark website and handoff notebooks
 data/        Shared frozen dataset
 notebooks/   Executable analyses with saved outputs
 results/     Exported tables and interactive maps, grouped by analysis
@@ -33,8 +35,10 @@ docs/        Integration notes and methodology
 |---|---|
 | Exploration and grouping | [01_exploration_and_grouping.ipynb](notebooks/01_exploration_and_grouping.ipynb) |
 | K-Means, OPTICS and Apriori | [02_spatial_and_patterns.ipynb](notebooks/02_spatial_and_patterns.ipynb) |
-| Prophet forecasting | Awaiting team integration |
-| Weather analysis and Dash dashboard | Awaiting team integration |
+| Prophet forecasting | [Prophet_part.ipynb](mj/notebook/Prophet_part.ipynb) · [forecast export](mj/website/data/prophet_forecast.csv) |
+| Weather analysis and Dash dashboard | [03_weather_and_dashboard.ipynb](notebooks/03_weather_and_dashboard.ipynb) · [dashboard proof](results/weather_dashboard/dashboard_proof.html) |
+| Final integrated notebook | [POUELMO_notebook.ipynb](POUELMO_notebook.ipynb) |
+| Extended dashboard | [Chicago After Dark](mj/README.md) |
 
 The first notebook retains the original standardized-coordinate K-Means baseline. The second uses projected metre-based coordinates and contains the updated spatial results. See [integration notes](docs/spatial_and_patterns.md) and [results](results/spatial_patterns/).
 
@@ -47,15 +51,15 @@ git clone https://github.com/rakesh007-DS/Chicago_Crime_Analysis.git
 cd Chicago_Crime_Analysis
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r mj/website/requirements.txt
 python -m jupyter lab
 ```
 
-Open a notebook in `notebooks/`, select the project Python kernel and run all cells. Each notebook resolves the shared CSV and output locations automatically. HTML maps need internet access for the basemap and Leaflet assets. The dataset is already included; do not download a newer rolling snapshot for comparisons.
+Open `POUELMO_notebook.ipynb` from the repository root, select the project Python kernel, and execute the analysis cells; the last cell starts the original Dash dashboard. Alternatively, open an individual notebook in `notebooks/`. Each notebook resolves the shared CSV and output locations automatically. HTML maps need internet access for the basemap and Leaflet assets. The dataset is already included; do not download a newer rolling snapshot for comparisons.
 
 ## Integration
 
-For new team notebooks, use the shared loader with `data/chicago_crimes.csv` when running from the repository root (or `../data/chicago_crimes.csv` from `notebooks/`). Spatial results previously in `results/mj/` now live in `results/spatial_patterns/`. The final notebook should use the current paths.
+For new team notebooks, use the shared loader with `data/chicago_crimes.csv` when running from the repository root (or `../data/chicago_crimes.csv` from `notebooks/`). Spatial results previously in `results/mj/` now live in `results/spatial_patterns/`. The final notebook uses the shared paths. Run `python -m mj.website.app` from the repository root to launch the extended website separately at http://127.0.0.1:8050 (stop the original Dash app first if it uses that port).
 
 ## Team
 
@@ -70,4 +74,4 @@ For new team notebooks, use the shared loader with `data/chicago_crimes.csv` whe
 
 Counts describe recorded offenses, not population-adjusted risk. Midnight may represent approximate occurrence times. OPTICS uses a reproducible sample; the cluster boundaries are exploratory. Association rules are not causal. Future forecasts concern aggregate counts, not individual crimes.
 
-The final submission will integrate the functions into one notebook with a main block and launch the dashboard, following the instructor's requirements. This repository still contains the separate team analyses pending that integration.
+The final submission includes the integrated notebook with a main block and dashboard launch cell. Separate team analyses and saved exports remain available for review.

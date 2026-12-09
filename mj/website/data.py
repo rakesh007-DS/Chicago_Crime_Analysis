@@ -32,16 +32,61 @@ TEAM = [
     ("Dinh Chi NGUYEN", "Weather data and analysis, original Dash dashboard"),
 ]
 
-# verified: executed notebook export; integrated: teammate method reused on the frozen data; pending: not delivered.
-STATUS = [
-    ("Cleaning, exploration and grouping", "Rakesh PALLEPOGU", "verified", "notebooks/01_exploration_and_grouping.ipynb"),
-    ("K-Means on projected coordinates", "Mahij Gosai", "verified", "results/spatial_patterns/"),
-    ("OPTICS density clustering", "Mahij Gosai", "verified", "results/spatial_patterns/"),
-    ("Apriori association rules", "Mahij Gosai", "verified", "results/spatial_patterns/"),
-    ("Weather and crime", "Dinh Chi NGUYEN", "verified", "notebooks/03_weather_and_dashboard.ipynb"),
-    ("Prophet forecasting", "Russine POUELMO NGONDIA", "verified", "mj/website/data/prophet_forecast.csv · Prophet_part.ipynb"),
-    ("Final combined notebook", "Russine POUELMO NGONDIA", "pending", "team integration"),
-]
+REPO_URL = "https://github.com/rakesh007-DS/Chicago_Crime_Analysis"
+FINAL_NOTEBOOK = "POUELMO_notebook.ipynb"
+
+
+def notebook_status(path):
+    """Distinguish a delivered, executed notebook from a missing/unexecuted file.
+
+    This checks saved evidence, not a fresh execution on every page load.
+    """
+    if not path.is_file():
+        return "pending"
+    try:
+        nb = json.loads(path.read_text(encoding="utf-8"))
+        cells = [c for c in nb["cells"] if c.get("cell_type") == "code"]
+        main = next((c for c in cells if "results = main()" in "".join(c.get("source", []))), None)
+        errors = any(o.get("output_type") == "error" for c in cells for o in c.get("outputs", []))
+        if (nb.get("nbformat") == 4 and main and main.get("execution_count") is not None
+                and main.get("outputs") and not errors):
+            return "integrated"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return "review"
+
+
+def analysis_status():
+    """Status is based on the actual deliverables available in this checkout."""
+    def available(*paths):
+        return "verified" if all((ROOT / path).is_file() for path in paths) else "pending"
+
+    grouping = "notebooks/01_exploration_and_grouping.ipynb"
+    spatial = "notebooks/02_spatial_and_patterns.ipynb"
+    weather_nb = "notebooks/03_weather_and_dashboard.ipynb"
+    forecast_nb = "mj/notebook/Prophet_part.ipynb"
+    fc = forecast()
+    fc_level = "pending"
+    if fc is not None:
+        fc_level = "verified" if len(fc["future"]) == 30 and {"mae", "mape"} <= fc["metrics"].keys() else "review"
+    return [
+        ("Cleaning & exploration", "Russine POUELMO NGONDIA", available("data/chicago_crimes.csv", grouping),
+         [(FINAL_NOTEBOOK, "Integrated notebook")] if (ROOT / FINAL_NOTEBOOK).is_file() else [(grouping, "Exploration notebook")]),
+        ("Grouping & statistics", "Rakesh PALLEPOGU", available(grouping, "results/exploration_grouping/crime_statistics.csv"),
+         [(grouping, "Grouping notebook")]),
+        ("K-Means on projected coordinates", "Mahij Gosai", available(spatial, "results/spatial_patterns/kmeans_grid.csv", "results/spatial_patterns/summary.json"),
+         [(spatial, "Spatial notebook"), ("results/spatial_patterns/kmeans_grid.csv", "Grid export")]),
+        ("OPTICS density clustering", "Mahij Gosai", available(spatial, "results/spatial_patterns/optics_grid.csv", "results/spatial_patterns/summary.json"),
+         [(spatial, "Spatial notebook"), ("results/spatial_patterns/optics_grid.csv", "Grid export")]),
+        ("Apriori association rules", "Mahij Gosai", available(spatial, "results/spatial_patterns/association_rules.csv"),
+         [("results/spatial_patterns/association_rules.csv", "Rule export")]),
+        ("Weather and crime", "Dinh Chi NGUYEN", "verified" if weather_results() is not None and (ROOT / weather_nb).is_file() else "pending",
+         [(weather_nb, "Weather notebook"), ("data/chicago_weather.csv", "Daily weather")]),
+        ("Prophet forecasting", "Russine POUELMO NGONDIA", fc_level,
+         [(fc["path"], "Forecast export"), (forecast_nb, "Prophet notebook")] if fc else [(forecast_nb, "Prophet notebook")]),
+        ("Final combined notebook", "Russine POUELMO NGONDIA", notebook_status(ROOT / FINAL_NOTEBOOK),
+         [(FINAL_NOTEBOOK, "Final notebook")]),
+    ]
 
 
 # Role: load and clean the shared CSV exactly as agreed by the group
@@ -188,11 +233,29 @@ def weather():
         return None
 
 
-def weather_daily(df=None):
+def weather_daily(df=None, start=None, end=None):
+    """Use complete weather days, including zero-record days in the selected range.
+
+    Chi's full-year method is unchanged. For narrow Explorer filters, a day with
+    no matching records is a zero, not a missing observation.
+    """
     w = weather()
     if w is None:
         return None
-    return chi.build_daily_table(crimes() if df is None else df, w)
+    if df is None:
+        return chi.build_daily_table(crimes(), w)
+    w = w.copy()
+    w["DATE"] = pd.to_datetime(w["DATE"])
+    if start:
+        w = w[w["DATE"] >= pd.Timestamp(start).normalize()]
+    if end:
+        w = w[w["DATE"] <= pd.Timestamp(end).normalize()]
+    w = w[~w["DATE"].isin(list(facts()["partial_days"]))]
+    counts = df["DAY"].value_counts()
+    w["CRIMES"] = w["DATE"].map(counts).fillna(0).astype(int)
+    w["TEMP_GROUP"] = pd.cut(w["TEMP_MEAN"], bins=[-100, 0, 10, 20, 100], labels=chi.TEMP_LABELS)
+    w["WET_DAY"] = np.where(w["PRECIP_MM"] >= 1, "Wet day (≥ 1 mm)", "Dry day")
+    return w.sort_values("DATE").reset_index(drop=True)
 
 
 @lru_cache(maxsize=1)
@@ -236,8 +299,17 @@ def forecast():
             break
     if path is None:
         return None
-    fc = pd.read_csv(path, parse_dates=["ds"]).sort_values("ds").reset_index(drop=True)
-    if not {"ds", "yhat", "yhat_lower", "yhat_upper"} <= set(fc.columns):
+    try:
+        fc = pd.read_csv(path, parse_dates=["ds"]).sort_values("ds").reset_index(drop=True)
+        cols = ["yhat", "yhat_lower", "yhat_upper"]
+        if not {"ds", *cols} <= set(fc.columns) or fc.empty or fc["ds"].isna().any():
+            return None
+        if not fc["ds"].is_unique or not fc["ds"].diff().dropna().eq(pd.Timedelta(days=1)).all():
+            return None
+        fc[cols] = fc[cols].apply(pd.to_numeric, errors="raise")
+        if not np.isfinite(fc[cols]).all().all() or not ((fc.yhat_lower <= fc.yhat) & (fc.yhat <= fc.yhat_upper)).all():
+            return None
+    except (OSError, ValueError, KeyError, TypeError):
         return None
     # Complete observed days match Russine's count_crimes_per_day (first and last partial days removed).
     daily = per_day(crimes())
@@ -246,7 +318,14 @@ def forecast():
     cutoff = complete.index.max() if len(complete) else daily.index.max()
     future = fc[fc["ds"] > cutoff].copy()
     fitted = fc[fc["ds"] <= cutoff].copy()
-    metrics = json.loads(metrics_path.read_text()) if metrics_path and metrics_path.is_file() else {}
+    if future.empty:
+        return None
+    try:
+        metrics = json.loads(metrics_path.read_text()) if metrics_path and metrics_path.is_file() else {}
+        if not isinstance(metrics, dict):
+            metrics = {}
+    except (OSError, ValueError):
+        metrics = {}
     return {
         "forecast": fc,
         "future": future,
@@ -273,13 +352,14 @@ def select(start=None, end=None, types=None, wards=None):
     return df[mask]
 
 
-def per_day(df):
-    """Daily record counts over the full calendar of the selection (days without records count as 0)."""
+def per_day(df, start=None, end=None):
+    """Count every selected calendar day, including days with no matching records."""
     counts = df["DAY"].value_counts().sort_index()
-    if counts.empty:
+    if counts.empty and (start is None or end is None):
         return counts
-    full = pd.date_range(counts.index.min(), counts.index.max(), freq="D")
-    return counts.reindex(full, fill_value=0)
+    first = pd.Timestamp(start).normalize() if start else counts.index.min()
+    last = pd.Timestamp(end).normalize() if end else counts.index.max()
+    return counts.reindex(pd.date_range(first, last, freq="D"), fill_value=0)
 
 
 def month_rates(df):

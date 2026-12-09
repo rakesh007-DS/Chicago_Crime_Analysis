@@ -29,7 +29,7 @@ The notebook contains the code, charts, results and observations. The website re
 | **Explorer mode** | **Explorer forecast** |
 | ![Explorer](website/media/screenshots/pixel-08-explorer-records.webp) | ![Forecast](website/media/screenshots/pixel-08b-explorer-forecast.webp) |
 
-[All screenshots](website/media/screenshots/)
+[All screenshots](website/media/screenshots/) · [Final integrated status](website/media/screenshots/pixel-13-explorer-status.webp)
 
 ## How to use my work
 
@@ -42,7 +42,7 @@ mj/
 
 ### Run the notebook
 
-Use the `feature/chicago-after-dark` branch to test my work before it is integrated into the main project. From the repository root, using Python 3.12:
+The dashboard and final integrated notebook are available on `main`. From the repository root, using Python 3.12:
 
 ```bash
 python -m venv .venv
@@ -55,7 +55,7 @@ Open [spatial_and_patterns.ipynb](notebook/spatial_and_patterns.ipynb) and selec
 
 This is a handoff copy of the [shared notebook](../notebooks/02_spatial_and_patterns.ipynb). It reads `data/chicago_crimes.csv` and writes fresh exports to `mj/notebook/generated/` (ignored by Git), so the shared results are not overwritten.
 
-For the final combined notebook, reuse the function definitions and call `run_spatial_and_patterns(crimes, out=...)` with the group's cleaned DataFrame and an agreed output directory. The function returns the results as a dictionary. The existing validated exports are already in [results/spatial_patterns](../results/spatial_patterns/).
+The final combined notebook reuses these function definitions and calls `run_spatial_and_patterns(crimes, out=...)` with the group's cleaned DataFrame and an agreed output directory. The function returns the results as a dictionary. The existing validated exports are already in [results/spatial_patterns](../results/spatial_patterns/).
 
 ### Run the website
 
@@ -81,8 +81,10 @@ The website uses the shared crime CSV, weather CSV, existing spatial exports and
 
 The website also includes Rakesh PALLEPOGU's crime grouping and statistics, Dinh Chi NGUYEN's weather analysis (excluding the two incomplete days), and Russine POUELMO NGONDIA's Prophet forecast of city-wide daily counts.
 
-The forecast uses Russine's `Prophet_part.ipynb` export: a handoff copy lives at [`website/data/prophet_forecast.csv`](website/data/prophet_forecast.csv) with [`metrics.json`](website/data/metrics.json) (MAE 58.2 records/day, MAPE 10.1% on a 30-day backtest, trained on the preceding 333 days; the final model uses all 363 complete days). Columns are `ds`, `yhat`, `yhat_lower`, `yhat_upper`. The story timeline and Explorer Forecast panel show the observed history (red), uncertainty band (mustard) and point forecast (navy). The model is city-wide on complete days only — Explorer crime-type and ward filters do not change it. A notebook copy is in [`notebook/Prophet_part.ipynb`](notebook/Prophet_part.ipynb). The Prophet notebook is preserved as supplied; to rerun it, install `prophet` and point its CSV input at the shared `data/chicago_crimes.csv`. Russine's final combined notebook remains pending at team level.
+The forecast uses Russine's `Prophet_part.ipynb` export: a handoff copy lives at [`website/data/prophet_forecast.csv`](website/data/prophet_forecast.csv) with [`metrics.json`](website/data/metrics.json) (MAE 58.2 records/day, MAPE 10.1% on a 30-day backtest, trained on the preceding 333 days; the final model uses all 363 complete days). Columns are `ds`, `yhat`, `yhat_lower`, `yhat_upper`. The story timeline and Explorer Forecast panel show the observed history (red), uncertainty band (mustard) and point forecast (navy). The model is city-wide on complete days only — Explorer crime-type and ward filters do not change it. A notebook copy is in [`notebook/Prophet_part.ipynb`](notebook/Prophet_part.ipynb). The Prophet notebook is preserved as supplied; to rerun it, install `prophet` and point its CSV input at the shared `data/chicago_crimes.csv`. Russine's [final combined notebook](../POUELMO_notebook.ipynb) is integrated on main. The dashboard checks its saved execution evidence when displaying the status. The website keeps the supplied Prophet CSV and its matching saved metrics together; a fresh fit with a different library version may give slightly different values. In Explorer, filtered daily series include zero-count days within the chosen calendar range.
 
 The map shows recorded crime concentrations, not neighbourhood risk. The association rules and weather correlations do not establish causation.
 
 Data: [Chicago Data Portal](https://data.cityofchicago.org/Public-Safety/Crimes-One-Year-Prior-to-Present/x2n5-8w5q), frozen snapshot 26 Nov 2025 – 25 Nov 2026; weather from Open-Meteo via Chi's notebook. City and ward boundaries are from the Chicago Data Portal (qqq8-j68g, p293-wvbd).
+
+To run the dashboard regression checks from the repository root: `python -m unittest discover -s mj/website/tests -v`.
